@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/pilot.test.mjs",
+    "local": "node scripts/local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.2",
@@ -18,7 +20,9 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-leaflet": "^5.0.0",
-    "recharts": "^3.8.0"
+    "recharts": "^3.8.0",
+    "sharp": "^0.34.5",
+    "@electric-sql/pglite": "^0.6.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

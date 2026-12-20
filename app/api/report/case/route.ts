@@ -1,113 +1,72 @@
-/*import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabaseClient";
+import { local, rows } from "@/lib/local";
+import { uuid } from "@/lib/pilot";
+import { digest, fail, reply } from "@/lib/pilotServer";
+import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 
-export async function POST(request: Request) {
-    try {
-
-        const body = await request.json();
-        const { caseId } = body;
-
-        if (!caseId) {
-            return NextResponse.json({
-                success: false,
-                message: "Case ID is required"
-            });
-        }
-
-        const { data, error } = await supabase
-            .from("reports")
-            .select("*")
-            .eq("case_id", caseId)
-            .single();
-
-        if (error || !data) {
-            return NextResponse.json({
-                success: false,
-                message: "No report found with this Case ID"
-            });
-        }
-
-        return NextResponse.json({
-            success: true,
-            report: data
-        });
-
-    } catch (err) {
-
-        console.error("Case lookup error:", err);
-
-        return NextResponse.json({
-            success: false,
-            message: "Server error while checking case"
-        });
-    }
-}
-    */
-import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabaseClient";
-
-
-
-export async function POST(request: Request) {
-    try {
-        const { id, status } = await request.json();
-
-        if (!id || !status) {
-            return NextResponse.json({
-                success: false,
-                message: "Missing id or status",
-            });
-        }
-
-        const { error } = await supabase
-            .from("reports")
-            .update({ status })
-            .eq("id", id);
-
-        if (error) {
-            console.error("DB ERROR:", error);
-            return NextResponse.json({
-                success: false,
-                message: error.message,
-            });
-        }
-
-        return NextResponse.json({
-            success: true,
-            message: "Report updated successfully",
-        });
-
-    } catch (err) {
-        console.error("SERVER ERROR:", err);
-        return NextResponse.json({
-            success: false,
-            message: "Server error",
-        });
-    }
-}
-export async function GET() {
-    try {
-        const { data, error } = await supabase
-            .from("reports")
-            .select("*")
-            .order("created_at", { ascending: false });
-
-        if (error) {
-            return NextResponse.json(
-                { success: false, message: error.message },
-                { status: 500 }
-            );
-        }
-
-        return NextResponse.json({
-            success: true,
-            data,
-        });
-
-    } catch (error) {
-        return NextResponse.json(
-            { success: false, message: "Server error" },
-            { status: 500 }
-        );
-    }
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => null);
+  if (typeof body?.receipt !== "string" || !uuid.test(body.receipt))
+    return fail("Enter your private receipt.", 400);
+  if (local) {
+    const [report] = await rows(
+      "select r.id,r.incident_id as incident,r.area,r.category,r.created_at,coalesce(i.status,case when rejected then 'Declined' else 'Under review' end) status,i.authority from pilot_reports r left join pilot_incidents i on i.id=r.incident_id where receipt_hash=$1",
+      [digest(body.receipt)],
+    );
+    if (!report) return fail("Receipt not found.", 404);
+    const history = await rows(
+      "select action,created_at from pilot_events where (report_id=$1 or incident_id=$2) and action not in ('Claim','Release','Link','Approve') order by id",
+      [report.id, report.incident],
+    );
+    if (
+      report.status === "Forwarded" &&
+      Date.now() - Date.parse(String(history[0]?.created_at)) >= 7 * 86400000
+    )
+      report.status = "No response";
+    return reply({ success: true, report: { ...report, history } });
+  }
+  const { data, error } = await db
+    .from("pilot_reports")
+    .select("id,area,category,created_at,rejected,incident_id")
+    .eq("receipt_hash", digest(body.receipt))
+    .maybeSingle();
+  if (error) return fail();
+  if (!data) return fail("Receipt not found.", 404);
+  let status = data.rejected ? "Declined" : "Under review";
+  let authority = null;
+  let history: { action: string; created_at: string }[] = [];
+  if (data.incident_id) {
+    const incident = await db
+      .from("pilot_incidents")
+      .select("status,authority")
+      .eq("id", data.incident_id)
+      .single();
+    if (incident.error) return fail();
+    ({ status, authority } = incident.data);
+    const result = await db
+      .from("pilot_events")
+      .select("action,created_at")
+      .eq("incident_id", data.incident_id)
+      .not("action", "in", "(Approve,Link)")
+      .order("id");
+    if (result.error) return fail();
+    history = result.data;
+    if (
+      status === "Forwarded" &&
+      Date.now() - Date.parse(history[0]?.created_at) >= 7 * 86400000
+    )
+      status = "No response";
+  }
+  return reply({
+    success: true,
+    report: {
+      id: data.id,
+      created_at: data.created_at,
+      incident: data.incident_id,
+      category: data.category,
+      area: data.area,
+      status,
+      authority,
+      history,
+    },
+  });
 }

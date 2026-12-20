@@ -89,3 +89,7 @@ Thumbs.db
 # =========================
 
 dist/
+
+.civicsafe*/
+
+.civicsafe-browser-*.png

@@ -2,7 +2,7 @@
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
-export default function CategoryChart({ data }: any) {
+export default function CategoryChart({ data }: {data: {name:string;value:number}[]}) {
 
     const COLORS = [
         "#2563eb",
@@ -32,7 +32,7 @@ export default function CategoryChart({ data }: any) {
                             outerRadius={100}
                         >
 
-                            {data.map((entry: any, index: number) => (
+                            {data.map((_entry: unknown, index: number) => (
                                 <Cell
                                     key={index}
                                     fill={COLORS[index % COLORS.length]}
