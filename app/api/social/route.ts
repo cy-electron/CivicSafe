@@ -1,3 +1,4 @@
+import { withinBudget } from "@/lib/requestBudget";
 import { intake } from "@/lib/intake";
 import { instagramReport } from "@/lib/instagram";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -41,6 +42,7 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   if (process.env.PILOT_INTAKE !== "open") return fail("Intake paused.");
+  if (!withinBudget(req, "social", 120)) return fail("Retry later.", 429);
   const network = new URL(req.url).searchParams.get("network");
   if (network === "x") {
     if (!(await reviewer(req))) return fail("Staff required.", 403);
@@ -61,7 +63,10 @@ export async function POST(req: Request) {
     for (const post of records.data ?? []) await enqueue("X", post.id);
     return reply({ success: true });
   }
-  if (Number(req.headers.get("content-length")) > 512000)
+  if (
+    !Number(req.headers.get("content-length")) ||
+    Number(req.headers.get("content-length")) > 512000
+  )
     return fail("Too large.", 413);
   const raw = await req.text();
   let payload;

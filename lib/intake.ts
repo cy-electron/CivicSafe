@@ -1,9 +1,11 @@
+import { spam } from "./requestBudget";
 import { channels, categories } from "@/lib/community";
 import { reviewer } from "@/lib/pilotServer";
 import { local, rows, saveLocal } from "@/lib/local";
 import { prepare } from "@/lib/UploadImages";
 import { randomUUID } from "node:crypto";
-import { area, maxBytes, serviceRegion, wardAt, uuid } from "@/lib/pilot";
+import { wardAt } from "@/lib/wardLookup";
+import { area, maxBytes, serviceRegion, uuid } from "@/lib/pilot";
 import { digest, evidence, fail, reply } from "@/lib/pilotServer";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 
@@ -56,6 +58,7 @@ export async function intake(
     longitude = Number(lng);
   if (
     !uuid.test(receipt) ||
+    (source === "Web" && spam(description)) ||
     description.length < 8 ||
     description.length > 1000
   )

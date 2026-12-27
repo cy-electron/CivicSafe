@@ -1,9 +1,15 @@
 "use client";
+import SpamTrap from "@/app/components/SpamTrap";
+import { T, useLanguage } from "@/app/components/Language";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "../components/Navbar";
 export default function Contact() {
+  const t = useLanguage();
   const [msg, set] = useState(""),
     [busy, wait] = useState(false);
+  const code = useSearchParams().get("case") || "";
+  const caseId = /^CS-[0-9A-F]{8}$/.test(code) ? code : "";
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -15,7 +21,10 @@ export default function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if (!r.ok) throw Error();
+      if (!r.ok) {
+        set((await r.json()).message || "Could not save your message.");
+        return;
+      }
       form.reset();
       set("Your message is in the review inbox.");
     } catch {
@@ -27,39 +36,64 @@ export default function Contact() {
   return (
     <main>
       <Navbar />
-      <section className="pilot max-w-2xl">
-        <p className="eyebrow">Feedback & corrections</p>
-        <h1>Contact the team</h1>
+      <section className="pilot max-w-3xl">
+        <p className="eyebrow">
+          <T text={"Feedback & corrections"} />
+        </p>
+        <h1>
+          <T text={"Contact the team"} />
+        </h1>
         <p>
-          For corrections, include the public incident ID. Never share your
-          private receipt. This inbox does not send email replies.
+          <T
+            text={
+              "For corrections, include the public incident ID. Never share your private receipt. This inbox does not send email replies."
+            }
+          />
         </p>
         <article>
           <form onSubmit={send}>
+            <SpamTrap />
             <label>
-              Topic
+              <T text={"Topic"} />
               <select name="topic">
-                <option>Correction</option>
-                <option>Feedback</option>
-                <option>Privacy</option>
+                <option value="Correction">
+                  <T text={"Correction"} />
+                </option>
+                <option value="Feedback">
+                  <T text={"Feedback"} />
+                </option>
+                <option value="Privacy">
+                  <T text={"Privacy"} />
+                </option>
               </select>
             </label>
             <label>
-              Message
+              <T text={"Message"} />
               <textarea
                 required
-                minLength={10}
+                minLength={caseId ? caseId.length + 13 : 10}
                 maxLength={1500}
                 name="body"
-                placeholder="What should the team review?"
+                key={caseId}
+                defaultValue={caseId ? caseId + " · " : ""}
+                placeholder={t("What should the team review?")}
               />
             </label>
             <button disabled={busy}>
-              {busy ? "Saving…" : "Send to review inbox"}
+              <T text={busy ? "Saving…" : "Send to review inbox"} />
             </button>
-            <p role="status">{msg}</p>
+            <p role="status">
+              <T text={msg} />
+            </p>
           </form>
         </article>
+        <aside className="support">
+          <T text={"Reporting waste?"} />{" "}
+          <a href="/report">
+            <T text={"Start a report"} />
+          </a>{" "}
+          <T text={"so the team receives the location and evidence."} />
+        </aside>
       </section>
     </main>
   );

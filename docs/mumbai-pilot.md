@@ -36,10 +36,31 @@ The desk currently loads 100 pending reports and 100 recent incidents. The regis
 
 ## Coverage data and expansion
 
-The national display uses the [Survey of India generalised outline](https://surveyofindia.gov.in/pages/outline-maps-of-india), reprojected from Lambert Conformal Conic to WGS84 and simplified for screen display. This is an overview, not an administrative or survey boundary. Street tiles are limited to the Mumbai view.
+Street maps open on Greater Mumbai or the selected case. Navigation is limited to Maharashtra and nearby areas. Only locations inside the Greater Mumbai coverage polygon qualify for reporting.
 
 The service layer lib/mumbai.json combines all 24 polygons of [BMC_Wards.geojson](https://github.com/datameet/Municipal_Spatial_Data/tree/master/Mumbai) by DataMeet Pune, dissolved and rounded to six decimal places. This adapted layer remains under [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/). Verify current edge cases against municipal records before public deployment.
 
 Add reviewed longitude-first WGS84 MultiPolygon data to the regions registry in lib/pilot.ts for expansion. Both browser and API use serviceRegion. Preserve stable area labels used for incident linking, test shared boundaries, update the city viewport and national markers, and assign authority contacts before opening new regions. Do not use the generalised national outline for intake checks.
 
 The optional Chrome workflow test in tests/browser.mjs uses playwright-core and installed Chrome. Run after building with playwright-core installed locally. It uses a separate temporary .civicsafe-check folder and port 32187.
+
+## Public map and photos
+
+The Satellite toggle overlays the [ESA WorldCover Sentinel-2 2021 RGB composite](https://esa-worldcover.org/en/data-access) from Terrascope WMTS. The data is approximately 10 m per pixel. Zooming in enlarges the same historical image. Staff must use submitted photos and the incident coordinates for cleanup decisions. Street tiles remain visible while imagery loads. The hotspot layer uses filtered, unresolved public incidents only. The gradient changes with zoom and represents relative concentration.
+
+For paired cleanup evidence, the optional before photo is a separate image from the cleanup contributor. The original report stays private. Together the files can be up to 20 MB. Private storage holds the after photo as `<uuid>.pair.jpg` and the before photo as `before-<uuid>.pair.jpg`. Review, consent and publication apply to both. Delete both storage objects together when fulfilling a removal request. Existing single photos keep their original paths. No database migration is needed for this change.
+
+The public site is English only. The picker and cookie-based language selection are commented out in Navbar and the root layout. Translations remain available in the codebase.
+
+## Municipal access and reporting
+
+The municipal workspace at /municipal is read-only. Use separate identities for officers and reviewers. Officers see published cases for their assigned wards. Public pages remain public citywide. Officer access does not authorize a reviewer action or access to original reports.
+
+1. In Supabase Authentication, provision a user for each authorised municipal email. The sign-in form never creates accounts. Use the same email OTP template as reviewer login.
+2. Copy each user's Auth UID. Keep officer accounts out of pilot_staff. A reviewer identity is rejected by the officer API.
+3. In the Render web service environment, set CIVIC_OFFICERS to a JSON object mapping Auth UIDs to comma-separated ward codes. For example, replace the placeholders in `{"<UID-one>":"A,K/W","<UID-two>":"H/W"}`. Use `"*"` for an explicitly authorised citywide account. This variable belongs only on the server. An empty object grants nobody access.
+4. Save and deploy. Verify the ward heading and the report scope after email verification. To revoke access remove the UID and deploy the change. Local-only CIVIC_OFFICER_KEY and CIVIC_TEST_WARDS are for isolated tests. Never put those on Render.
+
+Monthly scorecards use verification month in IST and show current outcomes for that cohort. Previous means the preceding month's verified volume. Counts may change when cases are closed or disputed. The public report follows the source selector and has independent month and ward controls. Downloaded files contain public fields only. Excel includes published coordinates and case IDs. Review the label before sharing reports with demo cases.
+
+Repeat sites are screening flags. A new verified case must share the category, be within 30 metres and follow the prior confirmed cleanup by at most 90 days. The latest eligible prior cleanup is linked. Disputed closures and cross-source matches between demo and submitted cases are excluded. Do not automatically merge the cases.

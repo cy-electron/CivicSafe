@@ -4,7 +4,13 @@
 
 The application is configured for the existing Mumbai Supabase project. All three migrations through 202612200003_community.sql ran as a single SQL Editor transaction. The six old reports were kept separate. Do **not** rerun those migrations on this database. SQL Editor execution does not populate Supabase CLI migration history. Reconcile that history before using db push in future. The local demo and its reviewer key are independent of production.
 
-## 1. Prepare GitHub
+## 1. Update the existing service
+
+Use the existing civicsafe-india web service at https://civicsafe-kcix.onrender.com. There is one Next.js server for both the frontend and the API. No new Render service, paid satellite subscription or migration is required for this release.
+
+In Render Settings, check the linked repository and branch. For a controlled release, set Auto-Deploy to Off before pushing. Keep the working deployment available. Note its commit for rollback. Check the environment in section 2 before deploying.
+
+## Prepare GitHub
 
 Run PowerShell in the project folder. The current branch is new_view_pov. Confirm that the remote points to your CivicSafe repository and review the staged paths before pushing. The Render service must build the branch containing these changes.
 
@@ -13,7 +19,10 @@ Set-Location D:\Ganesh\CivicSafe\civicsafe
 git branch --show-current
 git remote -v
 git status --short
-git add -- .gitignore app docs lib scripts tests next.config.ts package.json package-lock.json
+git fetch origin
+git status -sb
+# Stop if behind or diverged. Review changes before proceeding.
+git add -- .gitignore app docs lib scripts tests proxy.ts next.config.ts package.json package-lock.json
 git diff --cached --stat
 git diff --cached --check
 git ls-files '.env*' '.civicsafe*'
@@ -22,16 +31,17 @@ git ls-files '.env*' '.civicsafe*'
 The final command should print nothing. Never upload .env.local, private keys, reviewer files, .next, screenshots or the local database. If you are happy with the changes, run:
 
 ```powershell
-git commit -m "Connect CivicSafe to Supabase and prepare Instagram intake"
-git push -u origin new_view_pov
+git commit -m "Release Mumbai reports, community and municipal dashboards with request protection and SEO"
+git push origin new_view_pov
+git rev-parse --short HEAD
 ```
 
-## 2. Deploy a Node web service
+## 2. Configure the existing Node web service
 
-Use [Render's Next.js web service setup](https://render.com/docs/deploy-nextjs-app). Choose an always-on instance for incoming webhook delivery. Free web services [sleep after inactivity](https://render.com/docs/free). Check current costs before confirming. Singapore is available in [Render regions](https://render.com/docs/regions). User data will pass through Singapore even though the database is in Mumbai. Check whether that fits your hosting needs.
+Use [Render's Next.js web service setup](https://render.com/docs/deploy-nextjs-app). Keep the free web service for this pilot. [Free web services](https://render.com/docs/free) sleep after inactivity. Check the current region in Render before enabling any later webhook integrations.
 
-1. In https://dashboard.render.com choose **New → Web Service**. Connect GitHub and authorize the CivicSafe repository. Select cy-electron/CivicSafe, branch new_view_pov.
-2. Use a unique name such as civicsafe-mumbai. Region Singapore. Runtime Node. Leave Root Directory empty if package.json is at repository root.
+1. In [Render](https://dashboard.render.com), open civicsafe-india. Under Settings check repository cy-electron/CivicSafe and branch new_view_pov.
+2. Keep the Node runtime and leave Root Directory blank. Keep the existing region and instance type.
 3. Build command: `npm ci --include=dev && npm run build`
 4. Start command: `npm start -- -H 0.0.0.0`. Next reads PORT from Render. Do not use npm run local.
 5. Health check path: `/api/health`. Begin with manual deploys until the first acceptance run passes.
@@ -40,14 +50,22 @@ Use [Render's Next.js web service setup](https://render.com/docs/deploy-nextjs-a
 | Name | Value |
 |---|---|
 | NODE_VERSION | 24 |
+| SITE_URL | https://civicsafe-kcix.onrender.com |
 | NEXT_PUBLIC_SUPABASE_URL | Same project URL as .env.local |
 | NEXT_PUBLIC_SUPABASE_ANON_KEY | Same public key as .env.local |
 | SUPABASE_SERVICE_ROLE_KEY | Server-only secret. Replace it if historical logs exposed the old key. |
 | PILOT_INTAKE | closed initially |
 
-Leave CIVIC_LOCAL, CIVIC_KEY, CIVIC_SAMPLES and CIVIC_DATA unset. Only the two listed NEXT_PUBLIC variables may be exposed to browsers. Rebuild if either public variable changes.
+Leave CIVIC_LOCAL, CIVIC_KEY, CIVIC_SAMPLES, CIVIC_OFFICER_KEY, CIVIC_TEST_WARDS and CIVIC_DATA unset. CIVIC_OFFICERS is optional and defaults to no municipal accounts. Only the two listed NEXT_PUBLIC variables may be exposed to browsers. Rebuild if either public variable changes.
 
-7. Create the web service. Wait for Live. Copy the actual HTTPS origin Render assigns. In this document BASE means that origin, without a trailing slash. Check BASE/api/health for ready=true, mode=supabase, intake=false. Inspect BASE/api/report/stats for the real incident register.
+7. Use Save only for variable changes if offered, then Manual Deploy → Deploy latest commit. If saving already started a build of the right commit, wait for it. Verify the commit in Events and wait for Live. BASE means the HTTPS origin in SITE_URL.
+8. Run this read-only check from the repository after deployment.
+
+```powershell
+node scripts/verify-live.mjs https://civicsafe-kcix.onrender.com closed
+```
+
+If it fails, keep intake closed, check the deployment logs and environment and redeploy. For a regression use the previous successful deploy's rollback option. Recheck the environment after a rollback.
 
 ## 3. Verify the reviewer before granting staff privileges
 
@@ -68,4 +86,6 @@ The first Auth account already exists. The application does not create accounts 
 
 After checking the reviewer can access the queue, set PILOT_INTAKE=open and redeploy. Confirm BASE/api/health reports intake=true. Test a small photo and a permitted MP4 upload from mobile. Verify the actual host accepts the full multipart request. Use a private staging project for invented cases. Do not approve a fictitious production incident. Check receipts, staff claims, public pin privacy, duplicate handling, proof rejection, closure and dispute. To pause new submissions, set PILOT_INTAKE=closed and redeploy.
 
-For a public launch, review previous service-key logs, legacy table policies, data retention and removal, video sanitization, map usage, available memory and backups. The current MP4 validation is basic. Rate limits are per application instance. Add upstream quotas for public traffic. The overview currently expects at most 1,000 cases and the staff queue shows 100 recent incidents. Resolve these capacity limits before expansion. Use the separate [Instagram guide](instagram-setup.md) to connect @civicsafe.
+For a public launch, review previous service-key logs, legacy table policies, data retention and removal, video sanitization, map usage, available memory and backups. The current MP4 validation is basic. Rate limits are per application instance. Add upstream quotas for public traffic. The public register pages database reads and caches successful snapshots for five seconds per process. It still sends all public cases to each client. Staff lists show up to 100 recent incidents and 100 pending reports. The duplicate filter resets on restart. Add distributed limits and server-side pagination before a larger rollout. Use the separate [Instagram guide](instagram-setup.md) to connect @civicsafe.
+
+After opening intake, run `node scripts/verify-live.mjs https://civicsafe-kcix.onrender.com open`. Check one genuine report with consent before public promotion. Keep the public sitemap at /sitemap.xml. Submit it in Search Console once the domain is verified. Never publish the local demo or a private receipt.

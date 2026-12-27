@@ -1,6 +1,7 @@
 "use client";
 import { LatLngExpression } from "leaflet";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import { regionalView } from "./mapView";
 
 
 type Report = {
@@ -22,12 +23,13 @@ export default function PollutionHeatMap({ reports }: { reports: Report[] }) {
             </h2>
 
             <MapContainer
+                {...regionalView}
                 center={center}   // Mumbai default
                 zoom={11}
                 style={{ height: "400px", width: "100%" }}
             >
 
-                <TileLayer
+                <TileLayer noWrap
                     attribution='&copy; OpenStreetMap contributors'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />

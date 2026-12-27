@@ -1,4 +1,5 @@
-// Run against a local build. All API checks stop before database access.
+// Run against an isolated PGlite database.
+import { mkdtempSync } from "node:fs";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
@@ -13,7 +14,17 @@ const server = spawn(
     "-p",
     String(port),
   ],
-  { stdio: "inherit", env: { ...process.env, PILOT_INTAKE: "open" } },
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      CIVIC_LOCAL: "yes",
+      CIVIC_SAMPLES: "no",
+      CIVIC_KEY: crypto.randomUUID(),
+      CIVIC_DATA: mkdtempSync(".civicsafe-check-"),
+      PILOT_INTAKE: "open",
+    },
+  },
 );
 const url = "http://127.0.0.1:" + port;
 try {
@@ -48,6 +59,7 @@ try {
   ]) {
     const r = await fetch(url + "/api" + path, {
       method,
+      headers: { "Content-Type": "application/json" },
       body:
         method === "POST"
           ? JSON.stringify({ id: "example", status: "Resolved" })
@@ -66,7 +78,31 @@ try {
   });
   assert.equal(outside.status, 400);
   assert.match((await outside.json()).message, /Greater Mumbai/);
-  console.log("Seven pages and five access checks passed.");
+  const headers = { "Content-Type": "application/json" };
+  const post = (body, extra = {}) =>
+    fetch(url + "/api/contact", {
+      method: "POST",
+      headers: { ...headers, ...extra },
+      body: JSON.stringify(body),
+    });
+  const body = { body: "Pickup missed near the park", topic: "Feedback" };
+  assert.equal(
+    (await post(body, { Origin: "https://example.invalid" })).status,
+    403,
+  );
+  assert.equal((await post({ ...body, website: "bot" })).status, 400);
+  assert.equal((await post({ ...body, body: "a".repeat(80) })).status, 400);
+  assert.equal((await post(body)).status, 201);
+  assert.equal((await post(body)).status, 409);
+  const first = await fetch(url),
+    next = await fetch(url);
+  const csp = first.headers.get("content-security-policy");
+  assert.match(csp, /nonce-/);
+  assert.notEqual(csp, next.headers.get("content-security-policy"));
+  assert.match(await first.text(), /rel="canonical"/);
+  assert.match(await (await fetch(url + "/admin")).text(), /noindex/);
+  assert.match(await (await fetch(url + "/robots.txt")).text(), /Disallow: \//);
+  console.log("Page, access, anti-spam, SEO and CSP checks passed.");
 } finally {
   server.kill();
 }

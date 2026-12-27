@@ -1,5 +1,5 @@
 import { mumbaiSamples, categories } from "./community";
-import { wardAt } from "./pilot";
+import { wardAt } from "./wardLookup";
 import "server-only";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
@@ -67,7 +67,7 @@ async function connect() {
             lng,
             status,
             status === "Verified" ? null : "Demo ward office",
-            index + 1,
+            index * 3 + 1,
           ],
         );
         if (!inserted.rows.length) continue;
@@ -79,6 +79,17 @@ async function connect() {
           await tx.query(
             "insert into pilot_events(actor,incident_id,action,note,created_at) select $1,id,$2,'Illustrative case',created_at+$3::int*interval '1 hour' from pilot_incidents where id=$4",
             [staffId, action, action === "Forwarded" ? 1 : 2, id],
+          );
+        }
+        // Fictional, unpublished evidence metadata only for the local demo.
+        if ([2, 3, 6, 9, 11, 12, 13].includes(index)) {
+          await tx.query(
+            "with demo as (insert into pilot_proofs(incident_id,latitude,longitude,media,decision,created_at) select id,latitude,longitude,'demo/'||id||'.jpg','approved',created_at+interval '2 days' from pilot_incidents where id=$1 and sample returning id,incident_id,created_at) update pilot_incidents i set status='Confirmed resolved',proof_id=d.id,updated_at=d.created_at from demo d where i.id=d.incident_id",
+            [id],
+          );
+          await tx.query(
+            "insert into pilot_events(actor,incident_id,action,note,created_at) select $1,id,status,'Illustrative cleanup',updated_at from pilot_incidents where id=$2 and sample",
+            [staffId, id],
           );
         }
       }
@@ -149,6 +160,7 @@ export async function savePhoto(
   lat: number,
   lng: number,
   consent: boolean,
+  before?: Buffer,
 ) {
   const pg = await database();
   await pg.transaction(async (tx) => {
@@ -156,6 +168,11 @@ export async function savePhoto(
       path,
       contents,
     ]);
+    if (before)
+      await tx.query("insert into local_evidence values ($1,$2,'image/jpeg')", [
+        "before-" + path,
+        before,
+      ]);
     await tx.query(
       "insert into pilot_proofs(incident_id,latitude,longitude,media,consent) values ($1,$2,$3,$4,$5)",
       [id, lat, lng, path, consent],
