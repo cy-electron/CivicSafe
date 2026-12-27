@@ -1,8 +1,10 @@
 "use client";
+import SpamTrap from "@/app/components/SpamTrap";
+import { T } from "@/app/components/Language";
 import { useState } from "react";
 import { CasePin, metres, shortId } from "@/lib/community";
 import { maxBytes } from "@/lib/pilot";
-import Image from "next/image";
+import Comparison from "./Comparison";
 export default function Cleanup({ item }: { item: CasePin }) {
   const [point, pick] = useState<[number, number] | null>(null),
     [msg, set] = useState(""),
@@ -30,8 +32,12 @@ export default function Cleanup({ item }: { item: CasePin }) {
     e.preventDefault();
     if (!point || distance > item.radius_m) return;
     const body = new FormData(e.currentTarget);
-    if ((body.get("photo") as File).size > maxBytes)
-      return set("Choose a photo under 20 MB.");
+    if (
+      (body.get("photo") as File).size +
+        ((body.get("before") as File)?.size || 0) >
+      maxBytes
+    )
+      return set("Choose photos up to 20 MB combined.");
     body.set("incident", item.id);
     body.set("latitude", String(point[0]));
     body.set("longitude", String(point[1]));
@@ -86,66 +92,78 @@ export default function Cleanup({ item }: { item: CasePin }) {
   return (
     <article>
       <h2>
-        {item.status === "Confirmed resolved"
-          ? "Cleanup confirmed"
-          : "Community action"}
+        <T
+          text={
+            item.status === "Confirmed resolved"
+              ? "Cleanup confirmed"
+              : "Community action"
+          }
+        />
       </h2>
       <p>
-        {item.sample
-          ? "Fictional example. Do not visit or take action at this pin."
-          : "Share the case with a local group or contact the responsible authority. Only assist where you have permission and can do so safely."}
-      </p>
-      <button onClick={share}>{copied ? "Copied" : "Share case"}</button>
-      {!item.sample && (
-        <a
-          className="ml-2"
-          href={
-            "https://www.google.com/maps/search/?api=1&query=" +
-            item.latitude +
-            "," +
-            item.longitude
+        <T
+          text={
+            item.sample
+              ? "Fictional example. Do not visit or take action at this pin."
+              : "Share the case with a local group or contact the responsible authority. Only assist where you have permission and can do so safely."
           }
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open location ↗
-        </a>
+        />
+      </p>
+      <button onClick={share}>
+        <T text={copied ? "Copied" : "Share case"} />
+      </button>
+      {item.sample && item.status === "Confirmed resolved" && (
+        <Comparison id={item.id} demo />
       )}
       {item.photo && (
         <>
-          <p>Reviewed cleanup photo · shared with permission</p>
-          <Image
-            src={"/api/proof?case=" + item.id}
-            alt="Reviewed cleanup at this location"
-            unoptimized
-            width={720}
-            height={480}
-            className="max-h-96 object-contain"
-          />
+          <p>
+            <T text={"Reviewed cleanup photo · shared with permission"} />
+          </p>
+          <Comparison id={item.id} />
           <a
             href={"/api/proof?case=" + item.id}
             download={shortId(item.id) + ".jpg"}
           >
-            Download approved photo
+            <T text={"Download approved photo"} />
           </a>
         </>
       )}
       {item.status !== "Confirmed resolved" &&
         (sent ? (
           <p role="status">
-            Photo received. The case stays open until a reviewer verifies the
-            cleanup.
+            <T
+              text={
+                "Photo received. The case stays open until a reviewer verifies the cleanup."
+              }
+            />
           </p>
         ) : (
           <form onSubmit={send}>
-            <h3 className="mt-5">Submit a cleanup photo</h3>
+            <SpamTrap />
+            <h3 className="mt-5">
+              <T text={"Submit a cleanup photo"} />
+            </h3>
             <p>
-              Take a new photo from the original spot. Avoid faces, plates and
-              names. Your location must be within {item.radius_m} metres of the
-              pin.
+              <T
+                text={
+                  "Take a new photo from the original spot. Avoid faces, plates and names. Your location must be within"
+                }
+              />{" "}
+              {item.radius_m} <T text={"metres of the pin."} />
             </p>
             <label>
-              After photo
+              <T
+                text={"Before photo (optional) · Your own photo of this spot"}
+              />
+              <input
+                type="file"
+                name="before"
+                accept="image/jpeg,image/png,image/webp"
+              />
+            </label>
+            <label>
+              <T text={"After photo · 20 MB combined"} />
               <input
                 type="file"
                 name="photo"
@@ -154,24 +172,29 @@ export default function Cleanup({ item }: { item: CasePin }) {
               />
             </label>
             <button type="button" onClick={gps}>
-              Check my location
+              <T text={"Check my location"} />
             </button>
             {point && (
               <p>
-                {Math.ceil(distance)} m from the pin ·{" "}
+                {Math.ceil(distance)} <T text={"m from the pin ·"} />{" "}
                 {distance <= item.radius_m
                   ? "Within range"
                   : "Outside the allowed radius"}
               </p>
             )}
-            <p role="status">{msg}</p>
+            <p role="status">
+              <T text={msg} />
+            </p>
             <label className="check">
-              <input name="publish" type="checkbox" value="yes" />I allow
-              CivicSafe to share this photo on the portal and social media after
-              review (optional).
+              <input name="publish" type="checkbox" value="yes" />
+              <T
+                text={
+                  "I allow CivicSafe to share all photos in this cleanup submission on the portal and social media after review (optional)."
+                }
+              />
             </label>
             <button disabled={busy || distance > item.radius_m}>
-              {busy ? "Uploading…" : "Send proof for review"}
+              <T text={busy ? "Uploading…" : "Send proof for review"} />
             </button>
           </form>
         ))}

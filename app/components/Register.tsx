@@ -1,12 +1,16 @@
 "use client";
-import WardMap from "./WardMap";
+import { T, useLanguage } from "@/app/components/Language";
+import { Outcomes, Insights } from "./Outcomes";
+import Monthly from "./Monthly";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import TrendChart from "./TrendChart";
+import type TrendChart from "./TrendChart";
 import dynamic from "next/dynamic";
-import { CasePin, shortId } from "@/lib/community";
+import { CasePin, shortId, metres, repeats } from "@/lib/community";
+const WardMap = dynamic(() => import("./WardMap"), { ssr: false });
 const CaseMap = dynamic(() => import("./CaseMap"), { ssr: false });
-type Incident = CasePin & {
+export type Incident = CasePin & {
   id: string;
   category: string;
   area: string;
@@ -58,25 +62,63 @@ export function date(value: string) {
   });
 }
 export default function Register() {
+  const t = useLanguage();
   const { data, failed } = useRegister();
   const [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
     [limit, setLimit] = useState(15);
   const [group, choose] = useState(""),
     [scope, view] = useState("All");
+  const [repeatOnly, flag] = useState(false);
+  const [heat, toggleHeat] = useState(false);
+  const [mode, show] = useState("Analysis");
+  const [near, locate] = useState<[number, number] | null>(null);
+  const [gps, gpsMessage] = useState("");
+  const locating = gps === "Finding location…";
+  function nearby() {
+    if (near) {
+      locate(null);
+      return;
+    }
+    if (!navigator.geolocation) {
+      gpsMessage("Location unavailable. Search by ward instead.");
+      return;
+    }
+    gpsMessage("Finding location…");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        locate([coords.latitude, coords.longitude]);
+        gpsMessage("");
+        setLimit(15);
+      },
+      () => gpsMessage("Location unavailable. Search by ward instead."),
+      { timeout: 10000 },
+    );
+  }
+  function distance(i: Incident) {
+    return near && i.latitude != null && i.longitude != null
+      ? metres(...near, i.latitude, i.longitude)
+      : Infinity;
+  }
   if (!data)
     return (
       <article role="status">
-        {failed
-          ? "Unable to load incidents. Refresh to retry."
-          : "Loading incidents…"}
+        <T
+          text={
+            failed
+              ? "Unable to load incidents. Refresh to retry."
+              : "Loading incidents…"
+          }
+        />
       </article>
     );
   const all = data.incidents.filter(
     (i) => scope === "All" || (scope === "Demo") === i.sample,
   );
+  const repeatIds = repeatOnly ? repeats(all) : null;
   const filtered = all.filter(
     (i) =>
+      (!near || distance(i) <= 2000) &&
       (!status || i.status === status) &&
       (!group || i.category === group) &&
       (!/^Ward [A-Z](\/[A-Z])?$/.test(search) || i.area.endsWith(search)) &&
@@ -85,200 +127,354 @@ export default function Register() {
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
-  const breakdown = Array.from(new Set(filtered.map((i) => i.area)))
-    .map((area) => {
-      const list = filtered.filter((i) => i.area === area);
-      const closed = list.filter(
-        (i) => i.status === "Confirmed resolved",
-      ).length;
-      return { area, total: list.length, closed };
-    })
-    .sort((a, b) => b.total - a.total);
-  const closed = all.filter((i) => i.status === "Confirmed resolved").length;
+  filtered.sort((a, b) =>
+    near
+      ? distance(a) - distance(b)
+      : Date.parse(b.updated_at) - Date.parse(a.updated_at),
+  );
   return (
     <>
       {failed && (
-        <p role="alert">Refresh failed. Showing the last loaded results.</p>
+        <p role="alert">
+          <T text={"Refresh failed. Showing the last loaded results."} />
+        </p>
       )}
-      <div className="metrics">
-        {[
-          ["Verified incidents", all.length],
-          ["Awaiting handoff", all.filter((i) => !i.authority).length],
-          ["Confirmed resolved", closed],
-          [
-            "Resolution rate",
-            all.length ? Math.round((100 * closed) / all.length) + "%" : "—",
-          ],
-        ].map(([name, count]) => (
-          <article key={name}>
-            <p>{name}</p>
-            <h2>{count}</h2>
-          </article>
-        ))}
+      <div className="monthlyJump rowTitle">
+        <Link href="/community">Community cleanups →</Link>
+        <a
+          href="#monthly"
+          onClick={(e) => {
+            e.preventDefault();
+            show("Analysis");
+            requestAnimationFrame(() =>
+              document.getElementById("monthly")?.scrollIntoView(),
+            );
+          }}
+        >
+          Monthly ward scorecards & downloads ↓
+        </a>
       </div>
+      <Outcomes
+        rows={filtered}
+        select={(v) => {
+          setSearch(v);
+          show("List");
+          document.getElementById("results")?.scrollIntoView();
+        }}
+      />
       <article>
-        <h2>Find a case</h2>
+        <h2>
+          <T text={"Explore the data"} />
+        </h2>
         {data.incidents.some((i) => i.sample) && (
           <p className="sampleNote">
-            Local examples are labelled Demo. Their pins are fictional. Choose
-            “Submitted only” to exclude them.
+            <T
+              text={
+                "Local examples are labelled Demo. Their pins are fictional. Choose “Submitted only” to exclude them."
+              }
+            />
           </p>
         )}
         <div className="filters">
           <label>
-            Area or case
+            <T text={"Area or case"} />
             <input
               type="search"
-              placeholder="Search by ward or ID"
+              placeholder={t("Search by ward or ID")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
           <label>
-            Category
+            <T text={"Category"} />
             <select value={group} onChange={(e) => choose(e.target.value)}>
-              <option value="">All categories</option>
+              <option value="">
+                <T text={"All categories"} />
+              </option>
               {Array.from(new Set(data.incidents.map((i) => i.category))).map(
                 (s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    <T text={s} />
+                  </option>
                 ),
               )}
             </select>
           </label>
           <label>
-            Status
+            <T text={"Status"} />
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">All statuses</option>
+              <option value="">
+                <T text={"All statuses"} />
+              </option>
               {Array.from(new Set(data.incidents.map((i) => i.status))).map(
                 (s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    <T text={s} />
+                  </option>
                 ),
               )}
             </select>
           </label>
-          <label>
-            Source
-            <select value={scope} onChange={(e) => view(e.target.value)}>
-              <option>All</option>
-              <option>Submitted only</option>
-              <option>Demo</option>
-            </select>
-          </label>
+          {data.incidents.some((i) => i.sample) && (
+            <label>
+              <T text={"Source"} />
+              <select value={scope} onChange={(e) => view(e.target.value)}>
+                <option value="All">
+                  <T text={"All"} />
+                </option>
+                <option value="Submitted only">
+                  <T text={"Submitted only"} />
+                </option>
+                <option value="Demo">
+                  <T text={"Demo"} />
+                </option>
+              </select>
+            </label>
+          )}
         </div>
-        <p>
-          {filtered.length} matching cases · Select a pin for details and
-          cleanup options.
-        </p>
-        <CaseMap cases={filtered} />
-        <div className="legend">
-          <span>● Open</span>
-          <span>● In progress</span>
-          <span>● Confirmed resolved</span>
+        <div className="tools">
+          <button
+            type="button"
+            disabled={locating}
+            aria-pressed={!!near}
+            onClick={nearby}
+          >
+            <T text={near ? "Within 2 km ×" : "Near me"} />
+          </button>
+          <button
+            disabled={locating}
+            onClick={() => {
+              setSearch("");
+              choose("");
+              setStatus("");
+              view("All");
+              flag(false);
+              toggleHeat(false);
+              locate(null);
+              gpsMessage("");
+              setLimit(15);
+            }}
+          >
+            <T text={"Reset filters"} />
+          </button>
+          <small>
+            <T text={"Distance is calculated on this device."} />
+          </small>
         </div>
-        <h3>Cases by area</h3>
-        <div className="areaRows">
-          {breakdown.map((b) => (
-            <div key={b.area}>
-              <a href="#results" onClick={() => setSearch(b.area)}>
-                {b.area}
-              </a>
-              <progress value={b.total} max={breakdown[0].total} />
-              <strong>
-                {b.total} total · {b.total - b.closed} open
-              </strong>
+        {gps && (
+          <p role="status">
+            <T text={gps} />
+          </p>
+        )}
+        <div className="rowTitle" id="results">
+          <p aria-live="polite">
+            {filtered.length} <T text={"matching cases ·"} />{" "}
+            <T text={near ? "Nearest first" : "Recently updated"} />
+          </p>
+          <div className="modes">
+            {["Analysis", "Map", "List"].map((v) => (
+              <button key={v} aria-pressed={mode === v} onClick={() => show(v)}>
+                <T text={v} />
+              </button>
+            ))}
+          </div>
+        </div>
+        {mode === "Map" && (
+          <>
+            {" "}
+            <div className="modes">
+              <button
+                aria-pressed={!heat && !repeatOnly}
+                onClick={() => {
+                  flag(false);
+                  toggleHeat(false);
+                }}
+              >
+                <T text={"Case pins"} />
+              </button>
+              <button
+                aria-pressed={heat}
+                onClick={() => {
+                  flag(false);
+                  toggleHeat(true);
+                }}
+              >
+                <T text={"Hotspots"} />
+              </button>
+              <button
+                aria-pressed={repeatOnly}
+                onClick={() => {
+                  flag(true);
+                  toggleHeat(false);
+                }}
+              >
+                Repeat sites
+              </button>
             </div>
-          ))}
-        </div>
-        <p>
-          {Array.from(new Set(filtered.map((i) => i.category)))
-            .map(
-              (cat) =>
-                cat + " · " + filtered.filter((i) => i.category === cat).length,
-            )
-            .join("   /   ")}
-        </p>
-        <button
-          onClick={() => {
-            setSearch("");
-            choose("");
-            setStatus("");
-            view("All");
-          }}
-        >
-          Reset filters
-        </button>
-        <h2 id="results">Matching cases</h2>{" "}
+            {repeatOnly && (
+              <p>
+                New cases within 30 m and 90 days of a confirmed cleanup in the
+                same category ·{" "}
+                {filtered.filter((c) => repeatIds?.has(c.id)).length} possible
+                repeats
+              </p>
+            )}
+            {heat && (
+              <p className="heatKey">
+                <T
+                  text={
+                    "Open cases only · Yellow to red shows increasing concentration at this zoom. Select a pin for details."
+                  }
+                />
+              </p>
+            )}
+            <CaseMap
+              cases={
+                repeatIds
+                  ? filtered.filter((c) => repeatIds.has(c.id))
+                  : filtered
+              }
+              heat={heat}
+            />
+            <div className="legend">
+              <span>
+                <T text={"● Open"} />
+              </span>
+              <span>
+                <T text={"● In progress"} />
+              </span>
+              {!heat && (
+                <span>
+                  <T text={"● Confirmed resolved"} />
+                </span>
+              )}
+            </div>
+          </>
+        )}{" "}
         {!filtered.length && (
           <div className="empty">
             <h3>
-              {all.length
-                ? "No matching incidents"
-                : "No verified incidents yet"}
+              <T
+                text={
+                  all.length
+                    ? "No matching incidents"
+                    : "No verified incidents yet"
+                }
+              />
             </h3>
             <p>
-              {all.length
-                ? "Try another ward or status."
-                : "New reports appear here after a reviewer approves them."}
+              <T
+                text={
+                  all.length
+                    ? "Try another ward or status."
+                    : "New reports appear here after a reviewer approves them."
+                }
+              />
             </p>
-            <Link href="/report">Report an issue →</Link>
-          </div>
-        )}
-        {filtered.slice(0, limit).map((i) => (
-          <div className="caseRow" key={i.id}>
-            <Link href={"/cases/" + i.id}>
-              {i.sample ? "Demo · " : ""}
-              {shortId(i.id)} · Open case →
+            <Link href="/report">
+              <T text={"Report an issue →"} />
             </Link>
-            <details>
-              <summary>
-                {i.area} · {i.category} <strong>{i.status}</strong>
-              </summary>
-              <p>Incident ID · {i.id}</p>
-              <p>
-                Verified {date(i.created_at)} · Updated {date(i.updated_at)}
-              </p>
-              <p>Authority · {i.authority || "Awaiting handoff"}</p>
-              {i.history.map((event, index) => (
-                <p key={index}>
-                  {date(event.created_at)} · {event.action}
-                </p>
-              ))}
-            </details>
           </div>
-        ))}
-        {filtered.length > limit && (
-          <button onClick={() => setLimit(limit + 15)}>Show more</button>
+        )}
+        {mode === "List" && (
+          <>
+            {" "}
+            {filtered.slice(0, limit).map((i) => (
+              <div className="caseRow" key={i.id}>
+                <div className="rowTitle">
+                  <strong>
+                    <T text={i.category} />
+                  </strong>
+                  <span
+                    className="state"
+                    data-closed={i.status === "Confirmed resolved"}
+                  >
+                    <T text={i.status} />
+                  </span>
+                </div>
+                <p>
+                  {i.area} {near && " · " + Math.round(distance(i)) + " m away"}{" "}
+                  <T text={"· Updated"} /> {date(i.updated_at)}
+                </p>
+                <Link href={"/cases/" + i.id}>
+                  <T text={i.sample ? "Demo · " : ""} />
+                  {shortId(i.id)} <T text={"· Open case →"} />
+                </Link>
+                <details>
+                  <summary>
+                    <T text={"History & handoff"} />
+                  </summary>
+                  <p>
+                    <T text={"Incident ID ·"} /> {i.id}
+                  </p>
+                  <p>
+                    <T text={"Verified"} /> {date(i.created_at)}{" "}
+                    <T text={"· Updated"} /> {date(i.updated_at)}
+                  </p>
+                  <p>
+                    <T text={"Authority ·"} />{" "}
+                    {i.authority || "Awaiting handoff"}
+                  </p>
+                  {i.history.map((event, index) => (
+                    <p key={index}>
+                      {date(event.created_at)} · <T text={event.action} />
+                    </p>
+                  ))}
+                </details>
+              </div>
+            ))}
+            {filtered.length > limit && (
+              <button onClick={() => setLimit(limit + 15)}>
+                <T text={"Show more"} />
+              </button>
+            )}
+          </>
         )}
       </article>
-      <article>
-        <h2>Response times</h2>
-        <p>
-          {data.median === null
-            ? "No recorded responses yet."
-            : data.median.toFixed(1) +
-              " hours to first response (median, " +
-              data.sample +
-              " incidents)."}
-        </p>
-        <p>
-          Measured between logged handoff and first reply. “No response” means
-          seven days have passed without a recorded reply.
-        </p>
-      </article>
-      <WardMap
-        areas={filtered.map((i) => i.area)}
-        select={(v) => {
-          setSearch(v);
-          setStatus("");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      />
-      {data.trends.length > 0 && <TrendChart data={data.trends} />}
-      <p>
-        Top totals use the chosen source. Trends and response times include all
-        sources. Multiple reports of the same issue count once. Resolution rate
-        is the share currently confirmed resolved.
-      </p>
+      {mode === "Analysis" && (
+        <>
+          <Monthly rows={all} />
+          <Insights rows={filtered} />
+          <article>
+            <h2>
+              <T text={"Response times · All areas and sources"} />
+            </h2>
+            <p>
+              {data.median === null
+                ? t("No recorded responses yet.")
+                : data.median.toFixed(1) +
+                  " " +
+                  t("hours to first response (median)") +
+                  " · n = " +
+                  data.sample}
+            </p>
+            <p>
+              <T
+                text={
+                  "Measured between logged handoff and first reply. “No response” means seven days have passed without a recorded reply."
+                }
+              />
+            </p>
+          </article>
+          <WardMap
+            areas={filtered.map((i) => i.area)}
+            select={(v) => {
+              setSearch(v);
+              setStatus("");
+              show("List");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+
+          <p>
+            <T
+              text={
+                "Top totals follow your filters. Response times include all sources. Multiple reports of the same issue count once. Resolution rate is the share currently confirmed resolved."
+              }
+            />
+          </p>
+        </>
+      )}
     </>
   );
 }

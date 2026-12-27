@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/app/components/Language";
+import { Outcomes } from "./Outcomes";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -10,93 +12,189 @@ import {
   MapPin,
   ShieldCheck,
 } from "lucide-react";
-import { useRegister } from "./Register";
+import { date, useRegister } from "./Register";
 const Coverage = dynamic(() => import("./IncidentPin"), {
   ssr: false,
   loading: () => (
-    <div className="h-[410px] grid place-items-center">Loading coverage…</div>
+    <div className="h-[410px] grid place-items-center">
+      <T text={"Loading coverage…"} />
+    </div>
   ),
 });
-export default function Hero() {
+export default function Hero({ enabled }: { enabled: boolean }) {
   const { data, failed } = useRegister();
   return (
     <>
-      <section className="wrap intro">
-        <div className="lead">
-          <span className="badge">
-            <i /> GREATER MUMBAI
-          </span>
-          <h1>
-            Report waste.
-            <br />
-            <em>Track the cleanup.</em>
-          </h1>
-          <p>
-            Mark the exact spot and add a photo or video. See cases near you,
-            follow updates or help confirm a cleanup.
-          </p>
-          <div className="actions">
-            <Link className="primary" href="/report">
-              <MapPin size={19} />
-              Report an issue
-            </Link>
-            <Link href="/transparency" className="secondary">
-              Explore cases <ArrowRight size={18} />
-            </Link>
+      <div className="coast">
+        <section className="wrap intro">
+          <div className="lead">
+            <span className="badge">
+              <i /> <T text={"MUMBAI CITY & SUBURBAN"} />
+            </span>
+            <h1>
+              <T text={"Report waste."} />
+              <br />
+              <em>
+                <T text={"Track the cleanup."} />
+              </em>
+            </h1>
+            <p>
+              <T
+                text={
+                  "Pin a garbage hotspot, follow the response and help verify the cleanup with a photo."
+                }
+              />
+            </p>
+            {!enabled && (
+              <p className="paused">
+                <T
+                  text={
+                    "New reports are paused. You can still track a report or explore public cases."
+                  }
+                />
+              </p>
+            )}
+            <div className="actions">
+              {enabled && (
+                <>
+                  <Link className="primary" href="/report">
+                    <MapPin size={19} />
+                    <T text={"Report waste"} />
+                  </Link>
+                </>
+              )}
+              <Link
+                href="/dashboard"
+                className={enabled ? "secondary" : "primary"}
+              >
+                <T text={"Track report"} /> <ArrowRight size={17} />
+              </Link>
+              {!enabled && (
+                <Link href="/transparency" className="secondary">
+                  <T text={"Explore cases"} /> <ArrowRight size={18} />
+                </Link>
+              )}
+            </div>
+            <small className="inline-flex gap-2 items-center">
+              <ShieldCheck size={17} />
+              <T
+                text={
+                  "No account needed. Only reviewers see your original files."
+                }
+              />
+            </small>
           </div>
-          <small className="inline-flex gap-2 items-center">
-            <ShieldCheck size={17} />
-            No sign-in. The incident pin is public. Your original evidence stays
-            private.
-          </small>
-        </div>
-        <div className="atlas pilot">
-          <Coverage cases={data?.incidents} />
-          <div className="mapfoot">
-            <strong>Service area</strong>
-            <span>Mumbai City & Suburban</span>
+          <div className="atlas pilot">
+            <Coverage cases={data?.incidents} />
+            <div className="mapfoot">
+              <strong>
+                <T text={"Greater Mumbai"} />
+              </strong>
+              <Link href="/transparency">
+                <T text={"Explore cases ↗"} />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
       <section className="wrap counts">
         <div>
           <span>
-            {data?.incidents.some((i) => i.sample)
-              ? "Includes demo cases"
-              : "Public register"}
+            <T
+              text={
+                data?.incidents.some((i) => i.sample)
+                  ? "Includes demo cases"
+                  : "Public register"
+              }
+            />
           </span>
           <Link href="/transparency">
-            View incidents <ArrowUpRight size={16} />
+            <T text={"View incidents"} /> <ArrowUpRight size={16} />
           </Link>
         </div>
-        {["Verified incidents", "Forwarded", "Confirmed resolved"].map(
+        {["Verified incidents", "Still open", "Confirmed solved"].map(
           (name, n) => (
             <div key={name}>
               <b>
-                {data
-                  ? [
-                      data.incidents.length,
-                      data.incidents.filter((i) => i.authority).length,
-                      data.incidents.filter(
-                        (i) => i.status === "Confirmed resolved",
-                      ).length,
-                    ][n]
-                  : failed
-                    ? "—"
-                    : "…"}
+                <T
+                  text={
+                    data
+                      ? [
+                          data.incidents.length,
+                          data.incidents.filter(
+                            (i) => i.status !== "Confirmed resolved",
+                          ).length,
+                          data.incidents.filter(
+                            (i) => i.status === "Confirmed resolved",
+                          ).length,
+                        ][n]
+                      : failed
+                        ? "—"
+                        : "…"
+                  }
+                />
               </b>
-              <span>{name}</span>
+              <span>
+                <T text={name} />
+              </span>
             </div>
           ),
         )}
       </section>
       {failed && (
         <p className="wrap">
-          Incident totals unavailable. Please try again later.
+          <T text={"Incident totals unavailable. Please try again later."} />
         </p>
       )}
+      {data && data.incidents.length > 0 && (
+        <section className="wrap activity">
+          <Outcomes rows={data.incidents} compact />
+          <div className="communityCall">
+            <div>
+              <strong>Celebrate local cleanups</strong>
+              <p>
+                Explore verified results by ward and download a thank-you card.
+              </p>
+            </div>
+            <Link href="/community">Community cleanups →</Link>
+          </div>
+          <div className="rowTitle">
+            <h2>
+              <T text={"Recently updated"} />
+            </h2>
+            <Link href="/transparency">
+              <T text={"All cases →"} />
+            </Link>
+          </div>
+          {[...data.incidents]
+            .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+            .slice(0, 3)
+            .map((i) => (
+              <Link key={i.id} href={"/cases/" + i.id}>
+                <MapPin />
+                <div>
+                  <strong>
+                    <T text={i.sample ? "Demo · " : ""} />
+                    <T text={i.category} />
+                  </strong>
+                  <p>
+                    {i.area} · {date(i.updated_at)}
+                  </p>
+                </div>
+                <span
+                  className="state"
+                  data-closed={i.status === "Confirmed resolved"}
+                >
+                  <T text={i.status} />
+                </span>
+              </Link>
+            ))}
+        </section>
+      )}
       <section className="wrap steps">
-        <h2>What happens after you report?</h2>
+        <h2>
+          <T text={"What happens after you report?"} />
+        </h2>
         <div>
           {[
             [
@@ -117,8 +215,12 @@ export default function Hero() {
           ].map(([Icon, title, copy]) => (
             <div key={String(title)}>
               <Icon />
-              <h3>{String(title)}</h3>
-              <p>{String(copy)}</p>
+              <h3>
+                <T text={String(title)} />
+              </h3>
+              <p>
+                <T text={String(copy)} />
+              </p>
             </div>
           ))}
         </div>

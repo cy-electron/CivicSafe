@@ -1,3 +1,4 @@
+import { T } from "@/app/components/Language";
 import wards from "@/lib/wards.json";
 const paths = wards.map(({ name, polygons }) => ({
   name,
@@ -34,10 +35,15 @@ export default function WardMap({
   const max = Math.max(1, data[0].count);
   return (
     <article>
-      <h2>Incidents by ward</h2>
+      <h2>
+        <T text={"Incidents by ward"} />
+      </h2>
       <p>
-        Choose a ward to filter the register. Darker shading means more verified
-        incidents, not measured pollution.
+        <T
+          text={
+            "Choose a ward to filter the register. Darker shading means more verified incidents, not measured pollution."
+          }
+        />
       </p>
       <div className="grid sm:grid-cols-2 gap-4 items-center">
         <svg
@@ -59,7 +65,7 @@ export default function WardMap({
               onClick={() => select("Ward " + name)}
             >
               <title>
-                Ward {name} · {count}
+                <T text={"Ward"} /> {name} · {count}
               </title>
             </path>
           ))}
@@ -71,13 +77,13 @@ export default function WardMap({
               key={name}
               onClick={() => select("Ward " + name)}
             >
-              Ward {name} · {count}
+              <T text={"Ward"} /> {name} · {count}
             </button>
           ))}
         </div>
       </div>
       <small>
-        Adapted from{" "}
+        <T text={"Adapted from"} />{" "}
         <a href="https://github.com/datameet/Municipal_Spatial_Data/tree/master/Mumbai">
           DataMeet Pune
         </a>{" "}

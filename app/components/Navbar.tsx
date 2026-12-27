@@ -1,4 +1,6 @@
 "use client";
+// import { LanguagePicker } from "@/app/components/Language";
+import { T } from "@/app/components/Language";
 import { MapPinCheck, Plus, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -7,7 +9,12 @@ export default function Navbar() {
   const path = usePathname(),
     [open, setOpen] = useState(false);
   return (
-    <header className="top">
+    <header
+      className="top"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
       <div className="wrap nav">
         <Link href="/" className="brand">
           <span>
@@ -15,11 +22,11 @@ export default function Navbar() {
           </span>
           CivicSafe
         </Link>
-        <nav className={open ? "links show" : "links"}>
+        <nav id="site-nav" className={open ? "links show" : "links"}>
           {[
-            ["/", "Overview"],
+            ["/", "Home"],
             ["/dashboard", "Track report"],
-            ["/transparency", "Case map & data"],
+            ["/transparency", "Explore cases"],
             ["/about", "About"],
             ["/contact", "Contact"],
           ].map(([href, name]) => (
@@ -28,18 +35,20 @@ export default function Navbar() {
               aria-current={path === href ? "page" : undefined}
               href={href}
             >
-              {name}
+              <T text={name} />
             </Link>
           ))}
         </nav>
         <Link href="/report" className="primary">
           <Plus size={17} />
-          Report issue
+          <T text={"Report issue"} />
         </Link>
+        {/* <LanguagePicker /> */}
         <button
           type="button"
           className="toggle"
           aria-label="Navigation"
+          aria-controls="site-nav"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

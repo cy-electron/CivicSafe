@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
-import { inArea, weekOf, uuid } from "../lib/pilot.ts";
+import { weekOf } from "../lib/calendar.ts";
+import { inArea, uuid } from "../lib/pilot.ts";
 
 test("boundary, identity and Monday in Mumbai", () => {
   for (const [name, lat, lng] of [
@@ -168,4 +169,149 @@ test("migration, reviewer isolation, 20 receipts and one incident", async () => 
   } finally {
     await db.close();
   }
+});
+
+import { readPages, handoff } from "../lib/registerData.ts";
+test("public register reads beyond 1,000 and rejects partial pages", async () => {
+  const source = Array.from({ length: 1253 }, (_, i) => i);
+  assert.deepEqual(
+    await readPages(async (from, to) => ({
+      data: source.slice(from, to + 1),
+      count: source.length,
+      error: null,
+    })),
+    source,
+  );
+  assert.equal(
+    await readPages(async () => ({ data: [], count: 2, error: null })),
+    null,
+  );
+});
+test("seven-day follow-up starts with the handoff", () => {
+  const day = 86400000,
+    event = (action, n) => ({
+      action,
+      created_at: new Date(n * day).toISOString(),
+    });
+  const history = [event("Created", 0), event("Forwarded", 2)];
+  assert.equal(handoff(history, 8 * day).overdue, false);
+  assert.equal(handoff(history, 9 * day).overdue, true);
+  assert.equal(
+    handoff([...history, event("Acknowledged", 3)], 9 * day).overdue,
+    false,
+  );
+});
+
+import { groups, wardName, workload } from "../lib/outcomes.ts";
+test("only confirmed cleanups close a case and neighbourhoods combine by ward", () => {
+  const rows = [
+    "Confirmed resolved",
+    "Disputed",
+    "Authority reports resolved",
+    "No response",
+  ].map((status, n) => ({
+    status,
+    area: n + " · Ward K/W",
+    created_at: new Date(0).toISOString(),
+  }));
+  assert.deepEqual(groups(rows, wardName), [
+    { label: "Ward K/W", total: 4, done: 1, open: 3, rate: 0.25 },
+  ]);
+  const summary = workload(rows, 8 * 86400000);
+  assert.equal(summary.aging.length, 3);
+  assert.equal(summary.late.length, 1);
+});
+
+import {
+  monthlyReport,
+  mumbaiMonth,
+  previousMonth,
+  repeats,
+} from "../lib/community.ts";
+test("IST monthly cases and distinct recurrences after verified cleanup", () => {
+  assert.equal(previousMonth("2026-01"), "2025-12");
+  assert.equal(mumbaiMonth("2025-12-31T18:30:00Z"), "2026-01");
+  const closed = {
+    id: "a",
+    area: "Fort · Ward A",
+    latitude: 18.934,
+    longitude: 72.835,
+    category: "Plastic waste",
+    status: "Confirmed resolved",
+    sample: false,
+    created_at: "2025-12-20T00:00:00Z",
+    history: [
+      { action: "Confirmed resolved", created_at: "2025-12-25T00:00:00Z" },
+    ],
+  };
+  const next = {
+    ...closed,
+    id: "b",
+    status: "Verified",
+    latitude: 18.9339,
+    created_at: "2026-01-05T00:00:00Z",
+    history: [],
+  };
+  const rows = [closed, next];
+  assert.equal(repeats(rows).get("b").distance, 11);
+  for (const diff of [
+    { category: "Other" },
+    { latitude: 18.95 },
+    { sample: true },
+    { created_at: "2025-12-23T00:00:00Z" },
+    { created_at: "2026-04-01T00:00:00Z" },
+  ])
+    assert.equal(repeats([closed, { ...next, ...diff }]).size, 0);
+  const r = monthlyReport(rows, "2026-01", "Ward A");
+  assert.equal(r.totals.repeat, 1);
+  assert.equal(r.totals.open, 1);
+  assert.equal(r.prior, 1);
+  assert.equal(monthlyReport(rows, "2026-01", "Ward B").totals.total, 0);
+});
+
+import { confirmedAt } from "../lib/recognition.ts";
+test("recognition requires a current confirmed closure and uses the latest confirmation", () => {
+  const history = ["2026-01-04", "2026-01-01"].map((created_at) => ({
+    created_at,
+    action: "Confirmed resolved",
+  }));
+  assert.equal(
+    confirmedAt({ history, status: "Confirmed resolved" }),
+    "2026-01-04",
+  );
+  for (const status of ["Disputed", "Authority reports resolved", "Verified"])
+    assert.equal(confirmedAt({ history, status }), null);
+  assert.equal(
+    confirmedAt({ status: "Confirmed resolved", history: [] }),
+    null,
+  );
+});
+
+import { guard, spam, once } from "../lib/requestBudget.ts";
+test("request caps, validation and transient duplicate suppression", async () => {
+  const check = (extra = {}) =>
+    guard(
+      new Request("http://localhost/api/contact", {
+        headers: {
+          "content-type": "application/json",
+          "content-length": "80",
+          ...extra,
+        },
+      }),
+      "test",
+      5,
+      2,
+    );
+  assert.equal(check({ "sec-fetch-site": "cross-site" }).status, 403);
+  assert.equal(check().status, 413);
+  assert.equal(check({ "content-length": "2" }), null);
+  assert.equal(check({ "content-length": "2" }).status, 429);
+  assert.ok(spam("a".repeat(25)));
+  assert.ok(!spam("Missed pickup near school"));
+  assert.equal(
+    (await once("m", async () => new Response("", { status: 503 }))).status,
+    503,
+  );
+  assert.equal((await once("m", async () => new Response(""))).status, 200);
+  assert.equal((await once("m", async () => new Response(""))).status, 409);
 });

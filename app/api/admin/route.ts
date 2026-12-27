@@ -1,9 +1,11 @@
+import { guard, withinBudget } from "@/lib/requestBudget";
 import { local, rows } from "@/lib/local";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 import { reviewer, reply, fail, evidence } from "@/lib/pilotServer";
 import { uuid } from "@/lib/pilot";
 
 export async function GET(req: Request) {
+  if (!withinBudget(req, "staffRead", 150)) return fail("Retry later.", 429);
   const staff = await reviewer(req);
   if (!staff) return fail("Staff access required.", 403);
   const id = new URL(req.url).searchParams.get("evidence");
@@ -97,6 +99,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const staff = await reviewer(req);
   if (!staff) return fail("Staff access required.", 403);
+  const denied = guard(req, "staffWrite", 16384, 90);
+  if (denied) return denied;
   const form = await req.json().catch(() => null);
   if (!form || !uuid.test(form.target) || typeof form.operation !== "string")
     return fail("Invalid decision.", 400);

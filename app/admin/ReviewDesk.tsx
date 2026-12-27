@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { transitions } from "@/lib/pilot";
+import ReviewerInsights from "./ReviewerInsights";
 import Navbar from "../components/Navbar";
 type Entry = {
   id: string;
@@ -215,12 +216,20 @@ export default function Admin({
   return (
     <main>
       <Navbar />
-      <section className="pilot max-w-4xl">
+      <section
+        className={queue ? "pilot max-w-4xl" : "pilot max-w-xl staffEntry"}
+      >
+        <p className="eyebrow">CivicSafe · Staff only</p>
         <h1>Review desk</h1>
         <p role="status">{message}</p>
         <fieldset disabled={busy}>
           {!queue ? (
-            <form onSubmit={login}>
+            <form className="panel" onSubmit={login}>
+              <h2>Reviewer sign-in</h2>
+              <p>
+                Access is limited to the review team. To follow your own report,
+                use <a href="/dashboard">private tracking</a>.
+              </p>
               {local ? (
                 <p>
                   Enter the local reviewer key from .civicsafe/reviewer.txt in
@@ -321,7 +330,20 @@ export default function Admin({
                   )}
                 </dialog>
               )}
-              <h2>Messages · {queue.messages.length}</h2>
+              <nav className="support tools" aria-label="Reviewer queues">
+                <a href="#reports">Reports ({queue.reports.length})</a>
+                <a href="#cleanup">Cleanup proofs ({queue.proofs.length})</a>
+                <a href="#messages">Messages ({queue.messages.length})</a>
+              </nav>
+              <ReviewerInsights
+                key={
+                  queue.incidents.map((i) => i.updated_at).join(",") +
+                  queue.reports.length
+                }
+                reports={queue.reports}
+                proofs={queue.proofs.length}
+              />
+              <h2 id="messages">Messages · {queue.messages.length}</h2>
               {queue.messages.map((m) => (
                 <article key={m.id}>
                   <strong>{m.topic}</strong>
@@ -363,7 +385,7 @@ export default function Admin({
                   Reload imported cases
                 </button>
               </details>
-              <h2>Awaiting review · {queue.reports.length}</h2>
+              <h2 id="reports">Awaiting review · {queue.reports.length}</h2>
               {!queue.reports.length && (
                 <article>
                   No reports waiting. <a href="/report">Submit a report</a> to
@@ -426,7 +448,7 @@ export default function Admin({
                             .map((i) => (
                               <option key={i.id} value={i.id}>
                                 {i.id.slice(0, 8)} ·{" "}
-                                {i.pilot_reports[0]?.description.slice(0, 60)}
+                                {i.pilot_reports?.[0]?.description.slice(0, 60)}
                               </option>
                             ))}
                         </select>
@@ -484,7 +506,9 @@ export default function Admin({
                   </form>
                 </div>
               )}
-              <h2>Cases · {queue.proofs.length} cleanup submissions waiting</h2>
+              <h2 id="cleanup">
+                Cases · {queue.proofs.length} cleanup submissions waiting
+              </h2>
               <p>
                 Record actions already taken. These buttons do not send
                 messages.

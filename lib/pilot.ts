@@ -12,7 +12,7 @@ export const regions: Region[] = [
 ];
 export const area = regions.map((r) => r.label).join(", ");
 
-function contains(ring: number[][], x: number, y: number) {
+export function contains(ring: number[][], x: number, y: number) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [a, b] = ring[j],
@@ -54,17 +54,3 @@ export const transitions: Record<string, string[]> = {
   "Confirmed resolved": ["Disputed"],
   Disputed: ["In progress", "Authority reports resolved"],
 };
-export function weekOf(date: string) {
-  const local = new Date(Date.parse(date) + 330 * 60000);
-  local.setUTCDate(local.getUTCDate() - ((local.getUTCDay() + 6) % 7));
-  return local.toISOString().slice(0, 10);
-}
-import wards from "./wards.json" with { type: "json" };
-export function wardAt(lat: number, lng: number) {
-  return wards.find((w) =>
-    w.polygons.some(
-      ([outer, ...holes]) =>
-        contains(outer, lng, lat) && !holes.some((h) => contains(h, lng, lat)),
-    ),
-  )?.name;
-}

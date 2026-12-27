@@ -1,12 +1,13 @@
-import { withinBudget } from "@/lib/requestBudget";
+import { handoff, type CaseEvent } from "@/lib/registerData";
+import { guard } from "@/lib/requestBudget";
 import { local, rows } from "@/lib/local";
 import { uuid } from "@/lib/pilot";
 import { digest, fail, reply } from "@/lib/pilotServer";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 
 export async function POST(req: Request) {
-  if (!withinBudget(req, "report/case", 90))
-    return fail("Please retry in one minute.", 429);
+  const denied = guard(req, "receipt", 1024, 30);
+  if (denied) return denied;
   const body = await req.json().catch(() => null);
   if (typeof body?.receipt !== "string" || !uuid.test(body.receipt))
     return fail("Enter your private receipt.", 400);
@@ -16,14 +17,11 @@ export async function POST(req: Request) {
       [digest(body.receipt)],
     );
     if (!report) return fail("Receipt not found.", 404);
-    const history = await rows(
-      "select action,created_at from pilot_events where (report_id=$1 or incident_id=$2) and action not in ('Claim','Release','Link','Approve') order by id",
+    const history = await rows<CaseEvent>(
+      "select action,created_at from pilot_events where (report_id=$1 or incident_id=$2) and action not in ('Claim','Release','Link','Approve','Proof rejected') order by id",
       [report.id, report.incident],
     );
-    if (
-      report.status === "Forwarded" &&
-      Date.now() - Date.parse(String(history[0]?.created_at)) >= 7 * 86400000
-    )
+    if (report.status === "Forwarded" && handoff(history).overdue)
       report.status = "No response";
     return reply({ success: true, report: { ...report, history } });
   }
@@ -49,14 +47,11 @@ export async function POST(req: Request) {
       .from("pilot_events")
       .select("action,created_at")
       .eq("incident_id", data.incident_id)
-      .not("action", "in", "(Approve,Link,Proof rejected)")
+      .not("action", "in", "(Approve,Link,Proof rejected,Claim,Release)")
       .order("id");
     if (result.error) return fail();
     history = result.data;
-    if (
-      status === "Forwarded" &&
-      Date.now() - Date.parse(history[0]?.created_at) >= 7 * 86400000
-    )
+    if (status === "Forwarded" && handoff(history).overdue)
       status = "No response";
   }
   return reply({

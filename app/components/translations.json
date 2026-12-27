@@ -1,0 +1,1090 @@
+{
+  "Local preview · Test data only": [
+    "स्थानिक चाचणी · नमुना माहिती",
+    "स्थानीय परीक्षण · नमूना डेटा"
+  ],
+  "Reviewer sign-in ↗": [
+    "परीक्षक प्रवेश ↗",
+    "समीक्षक प्रवेश ↗"
+  ],
+  "CivicSafe · Mumbai": [
+    "CivicSafe · मुंबई",
+    "CivicSafe · मुंबई"
+  ],
+  "Independent community service for Mumbai City and Mumbai Suburban. Our team reviews reports and records follow-ups.": [
+    "मुंबई शहर व उपनगरांसाठी स्वतंत्र नागरिक सेवा. आमचे पथक तक्रारी तपासते आणि पाठपुरावा नोंदवते.",
+    "मुंबई शहर और उपनगरों की स्वतंत्र नागरिक सेवा। हमारी टीम रिपोर्ट जाँचती है और आगे की कार्रवाई दर्ज करती है।"
+  ],
+  "Track report": [
+    "तक्रार तपासा",
+    "रिपोर्ट देखें"
+  ],
+  "Privacy": [
+    "गोपनीयता",
+    "गोपनीयता"
+  ],
+  "Corrections": [
+    "दुरुस्ती",
+    "सुधार"
+  ],
+  "Staff access": [
+    "कर्मचारी प्रवेश",
+    "कर्मचारी प्रवेश"
+  ],
+  "Private tracking": [
+    "खाजगी मागोवा",
+    "निजी जानकारी"
+  ],
+  "Track a report": [
+    "तक्रारीची स्थिती तपासा",
+    "रिपोर्ट की स्थिति देखें"
+  ],
+  "Paste the receipt shown after submission to check the latest status. Keep this code private.": [
+    "तक्रार दिल्यानंतर मिळालेला कोड इथे टाका. तो गुप्त ठेवा.",
+    "रिपोर्ट भेजने पर मिला कोड यहाँ डालें। इसे निजी रखें।"
+  ],
+  "Have a public case ID?": [
+    "सार्वजनिक प्रकरण क्रमांक आहे का?",
+    "सार्वजनिक केस नंबर है?"
+  ],
+  "Look up a code beginning with CS- in": [
+    "CS- ने सुरू होणारा कोड इथे शोधा",
+    "CS- से शुरू होने वाला कोड यहाँ खोजें"
+  ],
+  "Explore cases": [
+    "प्रकरणे पहा",
+    "मामले देखें"
+  ],
+  ". You can also search by ward if you lost your receipt. Private codes cannot be recovered.": [
+    ". पावती हरवल्यास प्रभागानुसार शोधा. खाजगी कोड पुन्हा मिळत नाही.",
+    "। रसीद खो जाने पर वार्ड से खोजें। निजी कोड वापस नहीं मिल सकता।"
+  ],
+  "About CivicSafe": [
+    "CivicSafe विषयी",
+    "CivicSafe के बारे में"
+  ],
+  "From a street report to a verified cleanup": [
+    "तक्रारीपासून स्वच्छतेच्या पडताळणीपर्यंत",
+    "शिकायत से सफाई की पुष्टि तक"
+  ],
+  "CivicSafe is an independent service for Mumbai City and Mumbai Suburban. Residents report waste, our team checks the evidence and local groups can help document the cleanup. Submitting here does not automatically open a municipal complaint.": [
+    "CivicSafe ही मुंबई शहर आणि उपनगरांसाठी स्वतंत्र सेवा आहे. नागरिक कचऱ्याची तक्रार करतात, आम्ही पुरावे तपासतो आणि स्थानिक गट स्वच्छतेची नोंद करू शकतात. यामुळे पालिकेत आपोआप तक्रार नोंदली जात नाही.",
+    "CivicSafe मुंबई शहर और उपनगरों की स्वतंत्र सेवा है। नागरिक कचरे की सूचना देते हैं, हम सबूत जाँचते हैं और स्थानीय समूह सफाई दर्ज कर सकते हैं। यहाँ रिपोर्ट करने से नगरपालिका में अपने आप शिकायत दर्ज नहीं होती।"
+  ],
+  "Report what you see": [
+    "जे दिसते ते नोंदवा",
+    "जो दिखे उसकी रिपोर्ट करें"
+  ],
+  "We cover garbage dumping, overflowing bins, construction debris and plastic waste. Add a photo or video and mark the incident itself. Save your private receipt to follow the review.": [
+    "कचरा, भरलेली कचरापेटी, बांधकामाचा मलबा किंवा प्लास्टिकचा फोटो किंवा व्हिडिओ जोडा. नेमके ठिकाण दाखवा आणि खाजगी पावती जपा.",
+    "कचरे, भरे कूड़ेदान, मलबे या प्लास्टिक का फोटो या वीडियो लगाएँ। सही जगह चिह्नित करें और निजी रसीद रखें।"
+  ],
+  "Report waste →": [
+    "कचरा नोंदवा →",
+    "कचरा दर्ज करें →"
+  ],
+  "Follow one shared case": [
+    "एकाच प्रकरणाचा मागोवा घ्या",
+    "एक ही मामले की प्रगति देखें"
+  ],
+  "Reviewers check the pin and evidence, link related reports and record contact with the responsible authority. Multiple reports can lead to one public case. We cannot guarantee a response or cleanup time.": [
+    "परीक्षक ठिकाण व पुरावे तपासतात, संबंधित तक्रारी जोडतात आणि अधिकाऱ्यांशी संपर्काची नोंद करतात. उत्तर किंवा स्वच्छतेची वेळ हमीने सांगता येत नाही.",
+    "समीक्षक स्थान और सबूत जाँचते हैं, संबंधित रिपोर्ट जोड़ते हैं और अधिकारियों से संपर्क दर्ज करते हैं। जवाब या सफाई के समय की गारंटी नहीं है।"
+  ],
+  "Track your report →": [
+    "स्थिती तपासा →",
+    "स्थिति देखें →"
+  ],
+  "Show what changed": [
+    "बदल दाखवा",
+    "बदलाव दिखाएँ"
+  ],
+  "Anyone can submit a cleanup photo from the site. The case shows the allowed distance, usually 20 metres or 30 metres for grouped reports. A reviewer compares the evidence before confirming resolution. If the problem remains, send a correction with the public case ID.": [
+    "कोणीही त्या ठिकाणचा स्वच्छतेनंतरचा फोटो पाठवू शकते. मर्यादा सामान्यतः २० मीटर, एकत्रित तक्रारींसाठी ३० मीटर आहे. परीक्षक पुरावे तपासून प्रकरण बंद करतात. समस्या कायम असल्यास प्रकरण क्रमांकासह दुरुस्ती कळवा.",
+    "कोई भी मौके से सफाई का फोटो भेज सकता है। दूरी आम तौर पर 20 मीटर या जुड़ी शिकायतों के लिए 30 मीटर है। समीक्षक सबूत जाँच कर पुष्टि करता है। समस्या बनी रहे तो केस नंबर के साथ सुधार भेजें।"
+  ],
+  "Find a case →": [
+    "प्रकरण शोधा →",
+    "मामला खोजें →"
+  ],
+  "Privacy and corrections": [
+    "गोपनीयता आणि दुरुस्ती",
+    "गोपनीयता और सुधार"
+  ],
+  "Reviewers can access the submitted file, description and coordinates. The public record includes the exact pin, ward, category, dates, authority and status. Avoid faces, addresses and personal information in evidence.": [
+    "परीक्षक फाइल, वर्णन व स्थान पाहतात. नेमके ठिकाण, प्रभाग, प्रकार, तारखा, प्राधिकरण व स्थिती सार्वजनिक असतात. चेहरे, पत्ते व वैयक्तिक माहिती टाळा.",
+    "समीक्षक फाइल, विवरण और स्थान देखते हैं। सही जगह, वार्ड, श्रेणी, तारीखें, विभाग और स्थिति सार्वजनिक हैं। चेहरे, पते और निजी जानकारी न दें।"
+  ],
+  "We do not publish a reporter’s identity or link to their social post. The original may still be visible on its network. Cleanup photos require permission and staff approval before publication.": [
+    "तक्रारदाराचे नाव किंवा पोस्टची लिंक प्रसिद्ध करत नाही. मूळ पोस्ट त्या नेटवर्कवर दिसू शकते. स्वच्छतेचे फोटो परवानगी व मंजुरीनंतरच प्रसिद्ध होतात.",
+    "शिकायतकर्ता की पहचान या पोस्ट का लिंक प्रकाशित नहीं होता। मूल पोस्ट नेटवर्क पर दिख सकती है। सफाई के फोटो अनुमति और मंजूरी के बाद ही प्रकाशित होते हैं।"
+  ],
+  "Keep your receipt private. For corrections or removal requests,": [
+    "पावती गुप्त ठेवा. दुरुस्ती किंवा नोंद हटवण्यासाठी",
+    "रसीद निजी रखें। सुधार या हटाने के लिए"
+  ],
+  "contact the team": [
+    "पथकाशी संपर्क करा",
+    "टीम से संपर्क करें"
+  ],
+  "with the public case ID.": [
+    "आणि सार्वजनिक क्रमांक सांगा.",
+    "और सार्वजनिक केस नंबर दें।"
+  ],
+  "Feedback & corrections": [
+    "अभिप्राय व दुरुस्ती",
+    "सुझाव और सुधार"
+  ],
+  "Contact the team": [
+    "पथकाशी संपर्क साधा",
+    "टीम से संपर्क करें"
+  ],
+  "For corrections, include the public incident ID. Never share your private receipt. This inbox does not send email replies.": [
+    "दुरुस्तीसाठी सार्वजनिक क्रमांक द्या. खाजगी पावती देऊ नका. ईमेलने उत्तर मिळणार नाही.",
+    "सुधार के लिए सार्वजनिक नंबर दें। निजी रसीद साझा न करें। ईमेल से उत्तर नहीं मिलता।"
+  ],
+  "Topic": [
+    "विषय",
+    "विषय"
+  ],
+  "Correction": [
+    "दुरुस्ती",
+    "सुधार"
+  ],
+  "Feedback": [
+    "अभिप्राय",
+    "सुझाव"
+  ],
+  "Message": [
+    "संदेश",
+    "संदेश"
+  ],
+  "Reporting waste?": [
+    "कचरा दिसला?",
+    "कचरा दिखा?"
+  ],
+  "Start a report": [
+    "तक्रार नोंदवा",
+    "रिपोर्ट दर्ज करें"
+  ],
+  "so the team receives the location and evidence.": [
+    "म्हणजे पथकाला ठिकाण व पुरावा मिळेल.",
+    "ताकि टीम को स्थान और सबूत मिलें।"
+  ],
+  "Greater Mumbai · Public data": [
+    "बृहन्मुंबई · सार्वजनिक आकडेवारी",
+    "बृहन्मुंबई · सार्वजनिक आँकड़े"
+  ],
+  "Mumbai cleanup dashboard": [
+    "मुंबईतील स्वच्छतेचा आढावा",
+    "मुंबई की सफाई का विवरण"
+  ],
+  "Search public cases, see hotspots on the map or compare wards. Open a case to share it or submit cleanup proof.": [
+    "प्रकरणे शोधा, नकाशावर कचऱ्याची ठिकाणे पहा किंवा प्रभागांची तुलना करा. प्रकरण उघडून शेअर करा किंवा स्वच्छतेचा पुरावा द्या.",
+    "मामले खोजें, नक्शे पर कचरे वाले क्षेत्र देखें या वार्डों की तुलना करें। मामला खोलकर साझा करें या सफाई का सबूत दें।"
+  ],
+  "· Waste reporting": [
+    "· कचऱ्याची तक्रार",
+    "· कचरे की रिपोर्ट"
+  ],
+  "Received for review": [
+    "तपासणीसाठी मिळाले",
+    "जाँच के लिए मिला"
+  ],
+  "Save your private receipt. Without an account we cannot recover it.": [
+    "खाजगी पावती जपा. खाते नसल्याने ती पुन्हा मिळणार नाही.",
+    "निजी रसीद रखें। बिना खाते के इसे वापस नहीं पा सकते।"
+  ],
+  "New reports are paused": [
+    "नवीन तक्रारी तात्पुरत्या बंद",
+    "नई रिपोर्ट अभी बंद हैं"
+  ],
+  "The team is not accepting new submissions right now. Existing reports are still available.": [
+    "नवीन तक्रारी स्वीकारत नाही. आधीच्या तक्रारी पाहता येतील.",
+    "अभी नई रिपोर्ट स्वीकार नहीं हो रही हैं। पुरानी रिपोर्ट देख सकते हैं।"
+  ],
+  "Track a report →": [
+    "स्थिती तपासा →",
+    "स्थिति देखें →"
+  ],
+  "Explore cases →": [
+    "प्रकरणे पहा →",
+    "मामले देखें →"
+  ],
+  "Two steps · Add evidence and mark the exact spot. No account required.": [
+    "दोन टप्पे · पुरावा जोडा व नेमके ठिकाण दाखवा. खाते आवश्यक नाही.",
+    "दो चरण · सबूत जोड़ें और सही जगह चुनें। खाता ज़रूरी नहीं।"
+  ],
+  "1. Document the issue": [
+    "१. समस्येची नोंद करा",
+    "1. समस्या दर्ज करें"
+  ],
+  "Source network": [
+    "माध्यम",
+    "माध्यम"
+  ],
+  "Post ID (used only to prevent repeats)": [
+    "पोस्ट क्रमांक",
+    "पोस्ट नंबर"
+  ],
+  "Do not copy names, handles or contact information. Confirm the incident pin before importing.": [
+    "नाव किंवा संपर्क तपशील कॉपी करू नका. ठिकाण तपासा.",
+    "नाम या संपर्क जानकारी कॉपी न करें। स्थान जाँचें।"
+  ],
+  "Issue category": [
+    "समस्येचा प्रकार",
+    "समस्या की श्रेणी"
+  ],
+  "Description": [
+    "वर्णन",
+    "विवरण"
+  ],
+  "2. Confirm the incident location": [
+    "२. ठिकाण तपासा",
+    "2. जगह की पुष्टि करें"
+  ],
+  "Tap inside the blue boundary or use GPS, then check the pin.": [
+    "निळ्या सीमेत टॅप करा किंवा GPS वापरा. पिन तपासा.",
+    "नीली सीमा के अंदर टैप करें या GPS इस्तेमाल करें। पिन जाँचें।"
+  ],
+  "Use my location": [
+    "माझे ठिकाण वापरा",
+    "मेरा स्थान इस्तेमाल करें"
+  ],
+  "Your exact incident pin will appear publicly after review. Do not mark your home or include personal information. Original evidence stays with reviewers. Public tracking shows the area and incident status. Map tiles are provided by OpenStreetMap.": [
+    "तपासणीनंतर पिन सार्वजनिक होईल. घराचे ठिकाण किंवा खाजगी तपशील देऊ नका. मूळ पुरावा परीक्षकांकडे राहतो. परिसर व स्थिती सार्वजनिक असतात. नकाशा OpenStreetMap.",
+    "जाँच के बाद पिन सार्वजनिक होगा। घर या निजी जानकारी न दें। मूल सबूत समीक्षकों के पास रहता है। क्षेत्र और स्थिति सार्वजनिक हैं। नक्शा OpenStreetMap।"
+  ],
+  "Outside Greater Mumbai. Choose a pin in Mumbai City or Mumbai Suburban.": [
+    "बृहन्मुंबईबाहेर आहे. मुंबई शहर किंवा उपनगरातील ठिकाण निवडा.",
+    "बृहन्मुंबई के बाहर है। मुंबई शहर या उपनगर में जगह चुनें।"
+  ],
+  "Suggested ward ·": [
+    "सुचवलेला प्रभाग ·",
+    "सुझाया गया वार्ड ·"
+  ],
+  "Loading coverage…": [
+    "नकाशा उघडत आहे…",
+    "नक्शा खुल रहा है…"
+  ],
+  "MUMBAI CITY & SUBURBAN": [
+    "मुंबई शहर व उपनगरे",
+    "मुंबई शहर और उपनगर"
+  ],
+  "Report waste.": [
+    "कचरा नोंदवा.",
+    "कचरे की सूचना दें।"
+  ],
+  "Track the cleanup.": [
+    "स्वच्छतेचा मागोवा घ्या.",
+    "सफाई की प्रगति देखें।"
+  ],
+  "Pin a garbage hotspot, follow the response and help verify the cleanup with a photo.": [
+    "कचऱ्याचे ठिकाण दाखवा, प्रतिसाद पहा आणि फोटोद्वारे स्वच्छतेची खात्री करा.",
+    "कचरे की जगह चुनें, कार्रवाई देखें और फोटो से सफाई की पुष्टि में मदद करें।"
+  ],
+  "New reports are paused. You can still track a report or explore public cases.": [
+    "नवीन तक्रारी बंद आहेत. आधीच्या तक्रारी व प्रकरणे पाहता येतील.",
+    "नई रिपोर्ट बंद हैं। पिछली रिपोर्ट और मामले देख सकते हैं।"
+  ],
+  "Report waste": [
+    "कचरा नोंदवा",
+    "कचरा दर्ज करें"
+  ],
+  "No account needed. Only reviewers see your original files.": [
+    "खाते आवश्यक नाही. मूळ फाइल फक्त परीक्षक पाहतात.",
+    "खाता ज़रूरी नहीं। मूल फाइल सिर्फ समीक्षक देखते हैं।"
+  ],
+  "Greater Mumbai": [
+    "बृहन्मुंबई",
+    "बृहन्मुंबई"
+  ],
+  "Explore cases ↗": [
+    "प्रकरणे पहा ↗",
+    "मामले देखें ↗"
+  ],
+  "View incidents": [
+    "प्रकरणे पहा",
+    "मामले देखें"
+  ],
+  "Incident totals unavailable. Please try again later.": [
+    "आकडे उपलब्ध नाहीत. पुन्हा प्रयत्न करा.",
+    "आँकड़े उपलब्ध नहीं। फिर कोशिश करें।"
+  ],
+  "Recently updated": [
+    "ताज्या नोंदी",
+    "हाल के बदलाव"
+  ],
+  "All cases →": [
+    "सर्व प्रकरणे →",
+    "सभी मामले →"
+  ],
+  "What happens after you report?": [
+    "तक्रारीनंतर काय होते?",
+    "रिपोर्ट के बाद क्या होता है?"
+  ],
+  "CivicSafe": [
+    "CivicSafe",
+    "CivicSafe"
+  ],
+  "Report issue": [
+    "नोंदवा",
+    "रिपोर्ट करें"
+  ],
+  "Fit Mumbai": [
+    "मुंबई दाखवा",
+    "मुंबई देखें"
+  ],
+  "View": [
+    "पहा",
+    "देखें"
+  ],
+  "Blue outlines Greater Mumbai, our current service area. Adapted from": [
+    "निळी सीमा बृहन्मुंबईचे सेवा क्षेत्र दाखवते. स्रोत",
+    "नीली सीमा बृहन्मुंबई का सेवा क्षेत्र है। स्रोत"
+  ],
+  "DataMeet Pune": [
+    "DataMeet Pune",
+    "DataMeet Pune"
+  ],
+  "CC BY-SA 2.5 India": [
+    "CC BY-SA 2.5 India",
+    "CC BY-SA 2.5 India"
+  ],
+  "Open case →": [
+    "प्रकरण उघडा →",
+    "मामला खोलें →"
+  ],
+  "Open location ↗": [
+    "ठिकाण पहा ↗",
+    "स्थान देखें ↗"
+  ],
+  "Reviewed cleanup photo · shared with permission": [
+    "पडताळलेला फोटो · परवानगीने प्रसिद्ध",
+    "जाँचा हुआ फोटो · अनुमति से प्रकाशित"
+  ],
+  "Download approved photo": [
+    "मंजूर फोटो डाउनलोड करा",
+    "स्वीकृत फोटो डाउनलोड करें"
+  ],
+  "Photo received. The case stays open until a reviewer verifies the cleanup.": [
+    "फोटो मिळाला. तपासणीनंतरच प्रकरण बंद होईल.",
+    "फोटो मिला। जाँच के बाद ही मामला बंद होगा।"
+  ],
+  "Submit a cleanup photo": [
+    "स्वच्छतेचा फोटो पाठवा",
+    "सफाई का फोटो भेजें"
+  ],
+  "Take a new photo from the original spot. Avoid faces, plates and names. Your location must be within": [
+    "मूळ ठिकाणी नवीन फोटो घ्या. चेहरे, वाहन क्रमांक व नावे टाळा. पिनपासून जास्तीत जास्त अंतर",
+    "मौके पर नया फोटो लें। चेहरे, नंबर प्लेट और नाम न दिखाएँ। पिन से अधिकतम दूरी"
+  ],
+  "metres of the pin.": [
+    "मीटर.",
+    "मीटर।"
+  ],
+  "Before photo (optional) · Your own photo of this spot": [
+    "आधीचा फोटो (ऐच्छिक) · याच ठिकाणचा स्वतःचा फोटो",
+    "पहले का फोटो (वैकल्पिक) · इसी जगह का अपना फोटो"
+  ],
+  "After photo · 20 MB combined": [
+    "नंतरचा फोटो · एकूण 20 MB",
+    "बाद का फोटो · कुल 20 MB"
+  ],
+  "Check my location": [
+    "माझे ठिकाण तपासा",
+    "मेरा स्थान जाँचें"
+  ],
+  "m from the pin ·": [
+    "मीटर अंतर ·",
+    "मीटर दूर ·"
+  ],
+  "I allow CivicSafe to share all photos in this cleanup submission on the portal and social media after review (optional).": [
+    "तपासणीनंतर या स्वच्छतेचे सर्व फोटो पोर्टल आणि सोशल मीडियावर प्रसिद्ध करण्यास मी CivicSafe ला परवानगी देतो/देते (ऐच्छिक).",
+    "मैं जाँच के बाद सफाई के ये सभी फोटो पोर्टल और सोशल मीडिया पर साझा करने की अनुमति CivicSafe को देता/देती हूँ (वैकल्पिक)।"
+  ],
+  "Private receipt": [
+    "खाजगी पावती",
+    "निजी रसीद"
+  ],
+  "· Received": [
+    "· मिळाले",
+    "· प्राप्त"
+  ],
+  "Forwarded to": [
+    "पाठवले",
+    "भेजा गया"
+  ],
+  "View public case": [
+    "सार्वजनिक प्रकरण पहा",
+    "सार्वजनिक मामला देखें"
+  ],
+  "This report was declined. Check the location and evidence before reporting again.": [
+    "तक्रार नाकारली. पुन्हा पाठवण्यापूर्वी ठिकाण व पुरावा तपासा.",
+    "रिपोर्ट अस्वीकृत हुई। फिर भेजने से पहले स्थान और सबूत जाँचें।"
+  ],
+  "A reviewer verified the cleanup. Open the public case to see any approved photo or dispute the closure.": [
+    "स्वच्छता पडताळली. मंजूर फोटो पाहण्यासाठी किंवा आक्षेपासाठी प्रकरण उघडा.",
+    "सफाई की पुष्टि हुई। स्वीकृत फोटो या आपत्ति के लिए मामला खोलें।"
+  ],
+  "Case history": [
+    "प्रकरणाचा इतिहास",
+    "मामले का इतिहास"
+  ],
+  "A reviewer will check the evidence and location before publication.": [
+    "प्रसिद्धीपूर्वी परीक्षक पुरावा आणि ठिकाण तपासतील.",
+    "प्रकाशन से पहले समीक्षक सबूत और स्थान जाँचेंगे।"
+  ],
+  "Request a correction →": [
+    "दुरुस्ती कळवा →",
+    "सुधार भेजें →"
+  ],
+  "← All cases": [
+    "← सर्व प्रकरणे",
+    "← सभी मामले"
+  ],
+  "Search cases →": [
+    "प्रकरणे शोधा →",
+    "मामले खोजें →"
+  ],
+  "Updated": [
+    "अद्ययावत",
+    "अपडेट"
+  ],
+  "View history": [
+    "इतिहास पहा",
+    "इतिहास देखें"
+  ],
+  "Incident pin ·": [
+    "घटनास्थळ ·",
+    "स्थान ·"
+  ],
+  "m cleanup radius": [
+    "मीटर परिसर",
+    "मीटर दायरा"
+  ],
+  "Verified ·": [
+    "पडताळले ·",
+    "सत्यापित ·"
+  ],
+  "Authority ·": [
+    "प्राधिकरण ·",
+    "विभाग ·"
+  ],
+  "Report a mistake or dispute a closure": [
+    "चूक कळवा किंवा प्रकरण बंद करण्यावर आक्षेप घ्या",
+    "गलती बताएँ या मामला बंद होने पर आपत्ति दर्ज करें"
+  ],
+  "Photo or video · Up to 20 MB": [
+    "फोटो किंवा व्हिडिओ · कमाल 20 MB",
+    "फोटो या वीडियो · अधिकतम 20 MB"
+  ],
+  "One JPEG, PNG, WebP or MP4. Avoid faces and personal details.": [
+    "एक JPEG, PNG, WebP किंवा MP4. चेहरे व खाजगी तपशील टाळा.",
+    "एक JPEG, PNG, WebP या MP4। चेहरे व निजी जानकारी न दें।"
+  ],
+  "Refresh failed. Showing the last loaded results.": [
+    "ताजी माहिती मिळाली नाही. जुने निकाल दाखवत आहोत.",
+    "नई जानकारी नहीं मिली। पिछले परिणाम दिखाए गए हैं।"
+  ],
+  "Explore the data": [
+    "आकडेवारी पहा",
+    "आँकड़े देखें"
+  ],
+  "Local examples are labelled Demo. Their pins are fictional. Choose “Submitted only” to exclude them.": [
+    "नमुना प्रकरणांचे पिन काल्पनिक आहेत. ती वगळण्यासाठी फक्त प्रत्यक्ष तक्रारी निवडा.",
+    "नमूना मामलों के पिन काल्पनिक हैं। उन्हें हटाने के लिए सिर्फ वास्तविक रिपोर्ट चुनें।"
+  ],
+  "Area or case": [
+    "परिसर किंवा प्रकरण",
+    "क्षेत्र या मामला"
+  ],
+  "Category": [
+    "प्रकार",
+    "श्रेणी"
+  ],
+  "All categories": [
+    "सर्व प्रकार",
+    "सभी श्रेणियाँ"
+  ],
+  "Status": [
+    "स्थिती",
+    "स्थिति"
+  ],
+  "All statuses": [
+    "सर्व स्थिती",
+    "सभी स्थितियाँ"
+  ],
+  "Source": [
+    "स्रोत",
+    "स्रोत"
+  ],
+  "All": [
+    "सर्व",
+    "सभी"
+  ],
+  "Submitted only": [
+    "फक्त प्रत्यक्ष तक्रारी",
+    "सिर्फ वास्तविक रिपोर्ट"
+  ],
+  "Demo": [
+    "नमुना",
+    "नमूना"
+  ],
+  "Reset filters": [
+    "निवड रद्द करा",
+    "फ़िल्टर हटाएँ"
+  ],
+  "Distance is calculated on this device.": [
+    "अंतर याच उपकरणावर मोजले जाते.",
+    "दूरी इसी डिवाइस पर मापी जाती है।"
+  ],
+  "matching cases ·": [
+    "प्रकरणे ·",
+    "मामले ·"
+  ],
+  "Case pins": [
+    "प्रकरणांचे पिन",
+    "मामलों के पिन"
+  ],
+  "Hotspots": [
+    "कचरा केंद्रे",
+    "हॉटस्पॉट"
+  ],
+  "Open cases only · Yellow to red shows increasing concentration at this zoom. Select a pin for details.": [
+    "फक्त खुली प्रकरणे · पिवळ्यापासून लाल रंगापर्यंत वाढती घनता दिसते. तपशीलासाठी पिन निवडा.",
+    "केवल खुले मामले · पीले से लाल रंग तक बढ़ती सघनता दिखती है। विवरण के लिए पिन चुनें।"
+  ],
+  "● Open": [
+    "● खुले",
+    "● खुले"
+  ],
+  "● In progress": [
+    "● काम सुरू",
+    "● काम जारी"
+  ],
+  "● Confirmed resolved": [
+    "● निराकरण झाले",
+    "● समाधान की पुष्टि"
+  ],
+  "Report an issue →": [
+    "तक्रार करा →",
+    "रिपोर्ट करें →"
+  ],
+  "· Updated": [
+    "· अद्ययावत",
+    "· अपडेट"
+  ],
+  "· Open case →": [
+    "· प्रकरण उघडा →",
+    "· मामला खोलें →"
+  ],
+  "History & handoff": [
+    "इतिहास व पाठपुरावा",
+    "इतिहास और कार्रवाई"
+  ],
+  "Incident ID ·": [
+    "प्रकरण क्रमांक ·",
+    "केस नंबर ·"
+  ],
+  "Verified": [
+    "पडताळले",
+    "सत्यापित"
+  ],
+  "Show more": [
+    "आणखी पहा",
+    "और देखें"
+  ],
+  "Response times · All areas and sources": [
+    "प्रतिसाद वेळ · सर्व क्षेत्रे व स्रोत",
+    "प्रतिक्रिया समय · सभी क्षेत्र और स्रोत"
+  ],
+  "Measured between logged handoff and first reply. “No response” means seven days have passed without a recorded reply.": [
+    "तक्रार पाठवल्यापासून पहिल्या उत्तरापर्यंतचा वेळ. सात दिवस उत्तर नसेल तर प्रतिसाद नाही असे दिसते.",
+    "भेजने से पहले जवाब तक का समय। सात दिन जवाब न मिले तो कोई उत्तर नहीं दिखता।"
+  ],
+  "Top totals follow your filters. Response times include all sources. Multiple reports of the same issue count once. Resolution rate is the share currently confirmed resolved.": [
+    "वरील आकडे निवडीनुसार बदलतात. प्रतिसाद वेळ सर्व स्रोतांची आहे. एका समस्येच्या अनेक तक्रारी एकदाच मोजतो. पडताळलेल्या स्वच्छतेचे प्रमाण दाखवले आहे.",
+    "ऊपर के आँकड़े फ़िल्टर के अनुसार हैं। जवाब का समय सभी स्रोतों का है। एक समस्या की कई रिपोर्ट एक बार गिनी जाती हैं। सत्यापित सफाई का प्रतिशत दिखता है।"
+  ],
+  "New cases and cleanups · 8 weeks": [
+    "नवीन प्रकरणे व स्वच्छता · ८ आठवडे",
+    "नए मामले और सफाई · 8 सप्ताह"
+  ],
+  "Monday weeks in Mumbai. New verified cases and currently solved cases by closure week. This week is partial.": [
+    "मुंबईत सोमवारपासून आठवडा. नवीन प्रकरणे व बंद केलेल्या आठवड्यानुसार स्वच्छता. चालू आठवडा अपूर्ण आहे.",
+    "मुंबई में सप्ताह सोमवार से। नए मामले और बंद होने के सप्ताह के अनुसार सफाई। यह सप्ताह अधूरा है।"
+  ],
+  "Weekly figures": [
+    "साप्ताहिक आकडे",
+    "साप्ताहिक आँकड़े"
+  ],
+  "Week starting": [
+    "आठवड्याची सुरुवात",
+    "सप्ताह की शुरुआत"
+  ],
+  "New": [
+    "नवीन",
+    "नए"
+  ],
+  "Solved": [
+    "सुटलेली",
+    "हल हुए"
+  ],
+  "Cleanup progress": [
+    "स्वच्छतेची प्रगती",
+    "सफाई की प्रगति"
+  ],
+  "solved": [
+    "सुटलेली",
+    "हल हुए"
+  ],
+  "Confirmed solved": [
+    "पडताळलेली स्वच्छता",
+    "सफाई की पुष्टि"
+  ],
+  "Still open": [
+    "अद्याप खुले",
+    "अभी खुले"
+  ],
+  "Only a reviewer-confirmed cleanup counts as solved.": [
+    "परीक्षकाने खात्री केल्यानंतरच निराकरण मानले जाते.",
+    "समीक्षक की पुष्टि के बाद ही समाधान गिना जाता है।"
+  ],
+  "cases in this view.": [
+    "प्रकरणे दिसत आहेत.",
+    "मामले दिख रहे हैं।"
+  ],
+  "Ward comparison": [
+    "प्रभागांची तुलना",
+    "वार्डों की तुलना"
+  ],
+  "Highest solved share": [
+    "निराकरणाचे सर्वाधिक प्रमाण",
+    "समाधान का सर्वाधिक प्रतिशत"
+  ],
+  "Most still open": [
+    "सर्वाधिक खुली प्रकरणे",
+    "सबसे अधिक खुले मामले"
+  ],
+  "No cases to compare yet.": [
+    "तुलनेसाठी प्रकरणे नाहीत.",
+    "तुलना के लिए मामले नहीं हैं।"
+  ],
+  "Small samples can be misleading. These figures describe reported cases only.": [
+    "कमी प्रकरणांवरून निष्कर्ष काढू नका. आकडे फक्त नोंदलेल्या प्रकरणांचे आहेत.",
+    "कम मामलों से नतीजे न निकालें। आँकड़े केवल दर्ज मामलों के हैं।"
+  ],
+  "· Small sample": [
+    "· कमी नमुना",
+    "· छोटा नमूना"
+  ],
+  "solved ·": [
+    "सुटलेली ·",
+    "हल हुए ·"
+  ],
+  "open": [
+    "खुली",
+    "खुले"
+  ],
+  "Compare all wards →": [
+    "सर्व प्रभागांची तुलना →",
+    "सभी वार्डों की तुलना →"
+  ],
+  "Where work is pending": [
+    "काम कुठे बाकी आहे?",
+    "काम कहाँ बाकी है?"
+  ],
+  "Open cases by ward. Age starts at verification. Counts can overlap.": [
+    "प्रभागानुसार खुली प्रकरणे. कालावधी पडताळणीपासून. एक प्रकरण अनेक गटांत असू शकते.",
+    "वार्ड के अनुसार खुले मामले। समय सत्यापन से। एक मामला कई समूहों में हो सकता है।"
+  ],
+  "Awaiting handoff": [
+    "पाठवणे बाकी",
+    "भेजना बाकी"
+  ],
+  "No response after 7 days": [
+    "७ दिवस उत्तर नाही",
+    "7 दिन से जवाब नहीं"
+  ],
+  "Open for 7+ days": [
+    "७+ दिवस खुले",
+    "7+ दिन से खुले"
+  ],
+  "No open cases in this view.": [
+    "खुली प्रकरणे नाहीत.",
+    "कोई खुला मामला नहीं।"
+  ],
+  "Waste by category": [
+    "कचऱ्याचे प्रकार",
+    "कचरे की श्रेणियाँ"
+  ],
+  "Green shows the solved share of each category.": [
+    "हिरवा रंग निराकरणाचे प्रमाण दाखवतो.",
+    "हरा रंग समाधान का प्रतिशत दिखाता है।"
+  ],
+  "Incidents by ward": [
+    "प्रभागानुसार प्रकरणे",
+    "वार्ड के अनुसार मामले"
+  ],
+  "Choose a ward to filter the register. Darker shading means more verified incidents, not measured pollution.": [
+    "प्रभाग निवडा. गडद रंग अधिक पडताळलेली प्रकरणे दाखवतो. हे प्रदूषणाचे मापन नाही.",
+    "वार्ड चुनें। गहरा रंग अधिक सत्यापित मामले दिखाता है। यह प्रदूषण का माप नहीं है।"
+  ],
+  "Ward": [
+    "प्रभाग",
+    "वार्ड"
+  ],
+  "Adapted from": [
+    "स्रोत",
+    "स्रोत"
+  ],
+  "Home": [
+    "मुख्यपृष्ठ",
+    "होम"
+  ],
+  "About": [
+    "माहिती",
+    "परिचय"
+  ],
+  "Contact": [
+    "संपर्क",
+    "संपर्क"
+  ],
+  "Satellite": [
+    "उपग्रह",
+    "उपग्रह"
+  ],
+  "Streets": [
+    "रस्ते",
+    "सड़कें"
+  ],
+  "Satellite unavailable": [
+    "उपग्रह नकाशा उपलब्ध नाही",
+    "उपग्रह नक्शा उपलब्ध नहीं"
+  ],
+  "Before": [
+    "आधी",
+    "पहले"
+  ],
+  "After": [
+    "नंतर",
+    "बाद में"
+  ],
+  "Before cleanup": [
+    "स्वच्छतेपूर्वी",
+    "सफाई से पहले"
+  ],
+  "After cleanup": [
+    "स्वच्छतेनंतर",
+    "सफाई के बाद"
+  ],
+  "Slide to compare photos": [
+    "तुलनेसाठी पट्टी सरकवा",
+    "तुलना के लिए स्लाइड करें"
+  ],
+  "Garbage dumping": [
+    "कचऱ्याचा ढीग",
+    "कचरे का ढेर"
+  ],
+  "Overflowing bin": [
+    "भरलेली कचरापेटी",
+    "भरा हुआ कूड़ेदान"
+  ],
+  "Construction debris": [
+    "बांधकामाचा मलबा",
+    "निर्माण मलबा"
+  ],
+  "Plastic waste": [
+    "प्लास्टिक कचरा",
+    "प्लास्टिक कचरा"
+  ],
+  "Forwarded": [
+    "पाठवले",
+    "भेजा गया"
+  ],
+  "Verified incidents": [
+    "पडताळलेली प्रकरणे",
+    "सत्यापित मामले"
+  ],
+  "Verified cases": [
+    "पडताळलेली प्रकरणे",
+    "सत्यापित मामले"
+  ],
+  "Under review": [
+    "तपासणी सुरू",
+    "जाँच जारी"
+  ],
+  "Declined": [
+    "नाकारले",
+    "अस्वीकृत"
+  ],
+  "Acknowledged": [
+    "पोच मिळाली",
+    "प्राप्ति की पुष्टि"
+  ],
+  "In progress": [
+    "काम सुरू",
+    "काम जारी"
+  ],
+  "Authority reports resolved": [
+    "अधिकाऱ्यांनी निराकरण कळवले",
+    "विभाग ने समाधान बताया"
+  ],
+  "Confirmed resolved": [
+    "निराकरणाची खात्री",
+    "समाधान की पुष्टि"
+  ],
+  "No response": [
+    "उत्तर नाही",
+    "कोई जवाब नहीं"
+  ],
+  "Disputed": [
+    "आक्षेप",
+    "विवादित"
+  ],
+  "Analysis": [
+    "विश्लेषण",
+    "विश्लेषण"
+  ],
+  "List": [
+    "यादी",
+    "सूची"
+  ],
+  "Map": [
+    "नकाशा",
+    "नक्शा"
+  ],
+  "Near me": [
+    "माझ्या जवळ",
+    "आसपास"
+  ],
+  "Within 2 km ×": [
+    "२ किमी परिसर ×",
+    "2 किमी के भीतर ×"
+  ],
+  "Nearest first": [
+    "जवळचे प्रथम",
+    "निकटतम पहले"
+  ],
+  "Search by ward or ID": [
+    "प्रभाग किंवा क्रमांक शोधा",
+    "वार्ड या नंबर खोजें"
+  ],
+  "No matching incidents": [
+    "जुळणारे प्रकरण नाही",
+    "कोई मेल नहीं"
+  ],
+  "No verified incidents yet": [
+    "अजून पडताळलेली प्रकरणे नाहीत",
+    "अभी सत्यापित मामले नहीं"
+  ],
+  "Try another ward or status.": [
+    "दुसरा प्रभाग किंवा स्थिती निवडा.",
+    "दूसरा वार्ड या स्थिति चुनें।"
+  ],
+  "New reports appear here after a reviewer approves them.": [
+    "मंजूर तक्रारी येथे दिसतात.",
+    "स्वीकृत रिपोर्ट यहाँ दिखती हैं।"
+  ],
+  "Includes demo cases": [
+    "नमुना प्रकरणांसह",
+    "नमूना मामलों सहित"
+  ],
+  "Demo ·": [
+    "नमुना · ",
+    "नमूना · "
+  ],
+  "Public register": [
+    "सार्वजनिक नोंदी",
+    "सार्वजनिक रजिस्टर"
+  ],
+  "Save your receipt": [
+    "पावती जपा",
+    "रसीद रखें"
+  ],
+  "Keep the private code shown after submission. It’s how you can check progress.": [
+    "तक्रारीनंतरचा कोड जपा. त्याद्वारे स्थिती तपासता येते.",
+    "रिपोर्ट के बाद मिला कोड रखें। इससे स्थिति देख सकते हैं।"
+  ],
+  "A reviewer checks the details": [
+    "परीक्षक तपशील तपासतात",
+    "समीक्षक विवरण जाँचता है"
+  ],
+  "Related reports are linked to one incident. Only approved cases appear publicly.": [
+    "संबंधित तक्रारी एकत्र जोडतात. फक्त मंजूर प्रकरणे सार्वजनिक होतात.",
+    "संबंधित रिपोर्ट जोड़ी जाती हैं। केवल स्वीकृत मामले सार्वजनिक होते हैं।"
+  ],
+  "Follow the response": [
+    "प्रतिसाद पहा",
+    "कार्रवाई देखें"
+  ],
+  "The team records the handoff and updates. Closing a case requires a cleanup photo at the same location.": [
+    "पथक पाठपुरावा नोंदवते. प्रकरण बंद करण्यासाठी त्याच ठिकाणचा स्वच्छतेचा फोटो हवा.",
+    "टीम कार्रवाई दर्ज करती है। मामला बंद करने के लिए उसी जगह की सफाई का फोटो चाहिए।"
+  ],
+  "Report a waste issue": [
+    "कचऱ्याची तक्रार नोंदवा",
+    "कचरे की रिपोर्ट करें"
+  ],
+  "Copy receipt": [
+    "पावती कॉपी करा",
+    "रसीद कॉपी करें"
+  ],
+  "Copied": [
+    "कॉपी केले",
+    "कॉपी हुआ"
+  ],
+  "Submitting…": [
+    "पाठवत आहे…",
+    "भेज रहे हैं…"
+  ],
+  "Submit for review": [
+    "तपासणीसाठी पाठवा",
+    "जाँच के लिए भेजें"
+  ],
+  "Select a point on the map to enable submission": [
+    "पाठवण्यासाठी नकाशावर ठिकाण निवडा",
+    "भेजने के लिए नक्शे पर जगह चुनें"
+  ],
+  "Describe the waste and a nearby landmark. Avoid personal details.": [
+    "कचरा व जवळची खूण सांगा. वैयक्तिक माहिती टाळा.",
+    "कचरे और पास की पहचान का विवरण दें। निजी जानकारी न दें।"
+  ],
+  "Finding your location…": [
+    "ठिकाण शोधत आहोत…",
+    "स्थान खोज रहे हैं…"
+  ],
+  "GPS unavailable. Tap the map to mark the incident.": [
+    "GPS उपलब्ध नाही. नकाशावर टॅप करा.",
+    "GPS उपलब्ध नहीं। नक्शे पर टैप करें।"
+  ],
+  "Check status": [
+    "स्थिती तपासा",
+    "स्थिति देखें"
+  ],
+  "Checking…": [
+    "तपासत आहोत…",
+    "जाँच जारी…"
+  ],
+  "Paste your receipt here": [
+    "पावतीचा कोड टाका",
+    "रसीद का कोड डालें"
+  ],
+  "Receipt not found.": [
+    "पावती सापडली नाही.",
+    "रसीद नहीं मिली।"
+  ],
+  "Enter your private receipt.": [
+    "खाजगी पावती टाका.",
+    "निजी रसीद डालें।"
+  ],
+  "Cleanup confirmed": [
+    "स्वच्छतेची खात्री झाली",
+    "सफाई की पुष्टि"
+  ],
+  "Community action": [
+    "नागरिकांचा सहभाग",
+    "सामुदायिक भागीदारी"
+  ],
+  "Share case": [
+    "शेअर करा",
+    "साझा करें"
+  ],
+  "Within range": [
+    "मर्यादेत",
+    "सीमा में"
+  ],
+  "Outside the allowed radius": [
+    "मर्यादेबाहेर",
+    "सीमा से बाहर"
+  ],
+  "Uploading…": [
+    "अपलोड होत आहे…",
+    "अपलोड जारी…"
+  ],
+  "Send proof for review": [
+    "पुरावा पाठवा",
+    "सबूत भेजें"
+  ],
+  "Fictional example. Do not visit or take action at this pin.": [
+    "काल्पनिक नमुना. या ठिकाणी जाऊ नका किंवा कृती करू नका.",
+    "काल्पनिक उदाहरण। यहाँ जाएँ या कार्रवाई न करें।"
+  ],
+  "Share the case with a local group or contact the responsible authority. Only assist where you have permission and can do so safely.": [
+    "स्थानिक गटाला किंवा अधिकाऱ्यांना कळवा. परवानगी व सुरक्षितता असल्यासच मदत करा.",
+    "स्थानीय समूह या विभाग को बताएँ। अनुमति और सुरक्षा होने पर ही मदद करें।"
+  ],
+  "Wards with 5+ cases are shown first.": [
+    "५ किंवा जास्त प्रकरणांचे प्रभाग प्रथम दिसतात. ",
+    "5 या अधिक मामलों वाले वार्ड पहले दिखते हैं। "
+  ],
+  "New incidents": [
+    "नवीन प्रकरणे",
+    "नए मामले"
+  ],
+  "No recorded responses yet.": [
+    "अजून उत्तर नाही.",
+    "अभी कोई जवाब नहीं।"
+  ],
+  "Send to review inbox": [
+    "पथकाला पाठवा",
+    "टीम को भेजें"
+  ],
+  "Saving…": [
+    "जतन करत आहे…",
+    "सहेजा जा रहा है…"
+  ],
+  "What should the team review?": [
+    "काय तपासावे?",
+    "टीम क्या जाँचे?"
+  ],
+  "Your message is in the review inbox.": [
+    "संदेश पथकाला मिळाला.",
+    "टीम को संदेश मिला।"
+  ],
+  "Case unavailable": [
+    "प्रकरण उपलब्ध नाही",
+    "मामला उपलब्ध नहीं"
+  ],
+  "Finding case…": [
+    "शोधत आहोत…",
+    "खोज रहे हैं…"
+  ],
+  "Loading…": [
+    "उघडत आहे…",
+    "लोड हो रहा है…"
+  ],
+  "Check the link or search the public register by ward or case ID.": [
+    "लिंक तपासा किंवा प्रभाग व क्रमांकानुसार शोधा.",
+    "लिंक जाँचें या वार्ड या नंबर से खोजें।"
+  ],
+  "Loading incidents…": [
+    "प्रकरणे उघडत आहेत…",
+    "मामले लोड हो रहे हैं…"
+  ],
+  "Location unavailable. Search by ward instead.": [
+    "ठिकाण मिळाले नाही. प्रभाग शोधा.",
+    "स्थान उपलब्ध नहीं। वार्ड खोजें।"
+  ],
+  "Finding location…": [
+    "ठिकाण शोधत आहोत…",
+    "स्थान खोज रहे हैं…"
+  ],
+  "Illustration only · No real evidence": [
+    "फक्त उदाहरण · वास्तविक पुरावा नाही",
+    "केवल चित्रण · वास्तविक सबूत नहीं"
+  ],
+  "Demonstration only": [
+    "फक्त नमुना",
+    "केवल उदाहरण"
+  ],
+  "Public incident location": [
+    "सार्वजनिक ठिकाण",
+    "सार्वजनिक स्थान"
+  ],
+  "hours to first response (median)": [
+    "तास पहिल्या उत्तरासाठी (मध्यक)",
+    "घंटे पहले जवाब तक (माध्यिका)"
+  ]
+}

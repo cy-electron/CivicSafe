@@ -1,34 +1,51 @@
+import { readPages, handoff } from "@/lib/registerData";
 import { local, rows } from "@/lib/local";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 import { reply, fail } from "@/lib/pilotServer";
-import { weekOf } from "@/lib/pilot";
+import { weekOf } from "@/lib/calendar";
+let snapshot: { expires: number; body: Promise<Response> } | undefined;
 export async function GET() {
-  const { data, error, count } = local
-    ? {
-        data: await rows<{
-          id: string;
-          created_at: string;
-          updated_at: string;
-          status: string;
-          proof_id: string | null;
-        }>(
-          "select id,area,category,status,authority,latitude,longitude,radius_m,sample,proof_id,created_at::text,updated_at::text from pilot_incidents order by created_at desc",
-        ),
-        error: null,
-        count: null,
-      }
-    : await db
-        .from("pilot_incidents")
-        .select(
-          "id,area,category,status,authority,latitude,longitude,radius_m,sample,proof_id,created_at,updated_at",
-          {
-            count: "exact",
-          },
-        )
-        .eq("sample", false)
-        .order("created_at", { ascending: false })
-        .limit(1000);
-  if (error || !data || (!local && count !== data.length)) return fail();
+  if (local) return load();
+  if (!snapshot || snapshot.expires <= Date.now()) {
+    const entry = { expires: Date.now() + 5000, body: load() };
+    snapshot = entry;
+    entry.body.then(
+      (response) => {
+        if (!response.ok && snapshot === entry) snapshot = undefined;
+      },
+      () => {
+        if (snapshot === entry) snapshot = undefined;
+      },
+    );
+  }
+  return (await snapshot.body).clone();
+}
+async function load() {
+  const data = local
+    ? await rows<{
+        id: string;
+        created_at: string;
+        updated_at: string;
+        status: string;
+        proof_id: string | null;
+      }>(
+        "select id,area,category,status,authority,latitude,longitude,radius_m,sample,proof_id,created_at::text,updated_at::text from pilot_incidents order by created_at desc",
+      )
+    : await readPages((from, to) =>
+        db
+          .from("pilot_incidents")
+          .select(
+            "id,area,category,status,authority,latitude,longitude,radius_m,sample,proof_id,created_at,updated_at",
+            {
+              count: "exact",
+            },
+          )
+          .eq("sample", false)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      );
+  if (!data) return fail();
   type Event = { incident_id: string; action: string; created_at: string };
   const actions = [
     "Forwarded",
@@ -43,13 +60,14 @@ export async function GET() {
         "select incident_id,action,created_at from pilot_events where action=any($1::text[]) order by id",
         [actions],
       )
-    : (
-        await db
+    : await readPages<Event>((from, to) =>
+        db
           .from("pilot_events")
-          .select("incident_id,action,created_at")
+          .select("incident_id,action,created_at", { count: "exact" })
           .in("action", actions)
           .order("id")
-      ).data;
+          .range(from, to),
+      );
   if (!events) return fail();
   const byIncident = new Map<string, Event[]>();
   for (const event of events) {
@@ -57,31 +75,27 @@ export async function GET() {
       byIncident.set(event.incident_id, []);
     byIncident.get(event.incident_id)!.push(event);
   }
-  const published = new Set(
-    (local
-      ? await rows<{ id: string }>("select id from pilot_proofs where publish")
-      : ((await db.from("pilot_proofs").select("id").eq("publish", true))
-          .data ?? [])
-    ).map((p) => p.id),
-  );
+  const proofRows = local
+    ? await rows<{ id: string }>("select id from pilot_proofs where publish")
+    : await readPages<{ id: string }>((from, to) =>
+        db
+          .from("pilot_proofs")
+          .select("id", { count: "exact" })
+          .eq("publish", true)
+          .order("id")
+          .range(from, to),
+      );
+  if (!proofRows) return fail();
+  const published = new Set(proofRows.map((p) => p.id));
   const hours: number[] = [];
   const incidents = data.map((row) => {
     const history = byIncident.get(row.id) ?? [];
-    const sent = history.find((e) => e.action === "Forwarded"),
-      response = history.find((e) =>
-        ["Acknowledged", "In progress", "Authority reports resolved"].includes(
-          e.action,
-        ),
-      );
+    const { sent, response, overdue } = handoff(history);
     if (sent && response)
       hours.push(
         (Date.parse(response.created_at) - Date.parse(sent.created_at)) /
           3600000,
       );
-    const overdue =
-      sent &&
-      !response &&
-      Date.now() - Date.parse(sent.created_at) >= 7 * 86400000;
     const { proof_id, ...safe } = row;
     return {
       ...safe,
