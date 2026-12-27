@@ -4,21 +4,28 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/pilot.test.mjs tests/instagram.test.mjs",
+    "local": "node scripts/local.mjs",
+    "check:db": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@supabase/supabase-js": "^2.99.2",
     "@types/leaflet": "^1.9.21",
     "browser-image-compression": "^2.0.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.577.0",
-    "next": "^16.1.7",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
-    "recharts": "^3.8.0"
+    "recharts": "^3.8.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -26,7 +33,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "^16.5.3",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

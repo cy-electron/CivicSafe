@@ -19,14 +19,14 @@ type TrendData = {
 
 export default function TrendChart({ data }: { data: TrendData[] }) {
 
-    if (!data || data.length === 0) {
-        return (
-            <div className="border rounded-xl p-8 bg-white shadow-sm mt-16 text-center text-gray-500">
-                No reporting trend data available yet.
-            </div>
-        );
-    }
-
+    /*    if (!data || data.length === 0) {
+            return (
+                <div className="border rounded-xl p-8 bg-white shadow-sm mt-16 text-center text-gray-500">
+                    No reporting trend data available yet.
+                </div>
+            );
+        }
+    */
     return (
         <div className="border rounded-xl p-8 bg-white shadow-sm mt-16">
 
@@ -37,7 +37,7 @@ export default function TrendChart({ data }: { data: TrendData[] }) {
                 </h2>
 
                 <p className="text-sm text-gray-500">
-                    Monitoring how civic issues are reported and resolved week by week.
+                    Weekly incident approvals and current confirmed resolutions by confirmation week (IST).
                 </p>
             </div>
 
@@ -67,22 +67,22 @@ export default function TrendChart({ data }: { data: TrendData[] }) {
 
                     <Legend />
 
-                    {/* Total Reports */}
+                    {/* New incidents */}
                     <Line
                         type="monotone"
                         dataKey="total"
-                        name="Total Reports"
+                        name="New incidents"
                         stroke="#1e3a8a"
                         strokeWidth={3}
                         dot={{ r: 4 }}
                         activeDot={{ r: 7 }}
                     />
 
-                    {/* Resolved Reports */}
+                    {/* Confirmed resolutions */}
                     <Line
                         type="monotone"
                         dataKey="resolved"
-                        name="Resolved Reports"
+                        name="Confirmed resolutions"
                         stroke="#10b981"
                         strokeWidth={3}
                         dot={{ r: 4 }}

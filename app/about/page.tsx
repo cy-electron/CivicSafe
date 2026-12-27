@@ -44,30 +44,30 @@ export default function AboutPage() {
                     <div className="grid md:grid-cols-3 gap-6">
 
                         <div className="bg-white p-6 rounded-xl border shadow-sm">
-                            <h3 className="font-semibold text-lg mb-2">
+                            <h3 className="font-semibold text-gray-800 text-lg mb-2">
                                 1. Report
                             </h3>
-                            <p className="text-gray-600 text-sm">
+                            <p className="text-gray-700 text-sm">
                                 Citizens report pollution issues with details, photos, and
                                 location information.
                             </p>
                         </div>
 
                         <div className="bg-white p-6 rounded-xl border shadow-sm">
-                            <h3 className="font-semibold text-lg mb-2">
+                            <h3 className="font-semibold text-gray-800 text-lg mb-2">
                                 2. Track
                             </h3>
-                            <p className="text-gray-600 text-sm">
+                            <p className="text-gray-700 text-sm">
                                 Reports are tracked transparently through verification,
-                                investigation, and resolution stages.
+                                handoff, and photographic confirmation.
                             </p>
                         </div>
 
                         <div className="bg-white p-6 rounded-xl border shadow-sm">
-                            <h3 className="font-semibold text-lg mb-2">
+                            <h3 className="font-semibold text-gray-800 text-lg mb-2">
                                 3. Improve
                             </h3>
-                            <p className="text-gray-600 text-sm">
+                            <p className="text-gray-700 text-sm">
                                 Data insights help communities and authorities identify
                                 pollution hotspots and improve environmental safety.
                             </p>
@@ -76,8 +76,8 @@ export default function AboutPage() {
                     </div>
                 </div>
 
-            </section>
-
+            <article id="privacy" className="desk"><h2 className="font-bold text-2xl">Privacy and corrections</h2><p className="mt-4">We store the submitted media, description and pin so reviewers can verify issues and coordinate handoff. Public records show the exact incident pin, ward, category, dates, authority and status. We do not publish the reporter’s identity or link their social post. The original post may still be visible on its network. A cleanup photo can be shared only with permission and staff approval. Keep your receipt private. Local preview records stay on this computer until removed. Use test media only. To request correction or removal, use <a href="/contact" className="underline">Contact</a> with the public incident ID.</p></article></section>
         </main>
     );
 }
+
