@@ -93,3 +93,6 @@ dist/
 .civicsafe*/
 
 .civicsafe-browser-*.png
+
+.env.*
+!.env.example

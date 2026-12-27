@@ -25,6 +25,7 @@ export async function GET() {
             count: "exact",
           },
         )
+        .eq("sample", false)
         .order("created_at", { ascending: false })
         .limit(1000);
   if (error || !data || (!local && count !== data.length)) return fail();

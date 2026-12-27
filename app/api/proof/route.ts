@@ -1,3 +1,4 @@
+import { withinBudget } from "@/lib/requestBudget";
 import { randomUUID } from "node:crypto";
 import { local, rows, savePhoto } from "@/lib/local";
 import { reviewer, reply, fail, evidence } from "@/lib/pilotServer";
@@ -6,6 +7,8 @@ import { maxBytes, uuid } from "@/lib/pilot";
 import { metres } from "@/lib/community";
 import { prepare } from "@/lib/UploadImages";
 export async function POST(req: Request) {
+  if (!withinBudget(req, "proof", 15))
+    return fail("Please retry in one minute.", 429);
   if (process.env.PILOT_INTAKE !== "open") return fail("Submissions paused.");
   const length = Number(req.headers.get("content-length"));
   if (!length || length > maxBytes + 16384)
@@ -71,15 +74,13 @@ export async function POST(req: Request) {
       upsert: false,
     });
     if (upload.error) return fail();
-    const r = await db
-      .from("pilot_proofs")
-      .insert({
-        incident_id: id,
-        latitude: lat,
-        longitude: lng,
-        media: path,
-        consent,
-      });
+    const r = await db.from("pilot_proofs").insert({
+      incident_id: id,
+      latitude: lat,
+      longitude: lng,
+      media: path,
+      consent,
+    });
     if (r.error) {
       if (r.error.code) await evidence.remove([path]);
       return fail("Could not submit proof. Check the case status.", 409);

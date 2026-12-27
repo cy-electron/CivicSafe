@@ -1,3 +1,5 @@
+import { intake } from "@/lib/intake";
+import { instagramReport } from "@/lib/instagram";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { local, rows } from "@/lib/local";
 import { digest, fail, reply, reviewer } from "@/lib/pilotServer";
@@ -38,6 +40,7 @@ export async function GET(req: Request) {
   });
 }
 export async function POST(req: Request) {
+  if (process.env.PILOT_INTAKE !== "open") return fail("Intake paused.");
   const network = new URL(req.url).searchParams.get("network");
   if (network === "x") {
     if (!(await reviewer(req))) return fail("Staff required.", 403);
@@ -61,6 +64,14 @@ export async function POST(req: Request) {
   if (Number(req.headers.get("content-length")) > 512000)
     return fail("Too large.", 413);
   const raw = await req.text();
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return fail("Invalid event.", 400);
+  }
+  if (!payload || typeof payload !== "object")
+    return fail("Invalid event.", 400);
   if (raw.length > 512000) return fail("Too large.", 413);
   if (network === "telegram") {
     const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -69,7 +80,7 @@ export async function POST(req: Request) {
       req.headers.get("x-telegram-bot-api-secret-token") !== secret
     )
       return fail("Invalid notification.", 403);
-    const obj = JSON.parse(raw),
+    const obj = payload,
       message = obj.message ?? obj.channel_post;
     if (message && (message.photo || message.video || message.location))
       await enqueue("Telegram", String(obj.update_id));
@@ -82,11 +93,35 @@ export async function POST(req: Request) {
     );
     if (sig.length !== expected.length || !timingSafeEqual(sig, expected))
       return fail("Invalid notification.", 403);
-    const obj = JSON.parse(raw);
+    const obj = payload;
     for (const entry of obj.entry ?? [])
       for (const change of entry.changes ?? []) {
         if (!["mentions", "mention"].includes(change.field)) continue;
         const v = change.value;
+        if (obj.object === "instagram") {
+          const account = process.env.IG_ACCOUNT_ID;
+          if ((account && String(entry.id) !== account) || (!local && !account))
+            continue;
+          if (
+            !v?.comment_id &&
+            v?.media_id &&
+            account &&
+            process.env.IG_ACCESS_TOKEN
+          ) {
+            try {
+              const form = await instagramReport(
+                String(v.media_id),
+                process.env,
+              );
+              if (form) {
+                const result = await intake(req, form, true);
+                if (result.ok || result.status === 409) continue;
+              }
+            } catch {
+              /* Keep a review task if media access or parsing fails. */
+            }
+          }
+        }
         await enqueue(
           obj.object === "instagram" ? "Instagram" : "Facebook",
           v?.media_id ?? v?.post_id ?? v?.comment_id,

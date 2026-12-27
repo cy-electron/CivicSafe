@@ -24,7 +24,7 @@ export async function reviewer(req: Request) {
   const {
     data: { user },
   } = await db.auth.getUser(token);
-  if (!user) return null;
+  if (!user?.email_confirmed_at) return null;
   const { data } = await db
     .from("pilot_staff")
     .select("id")

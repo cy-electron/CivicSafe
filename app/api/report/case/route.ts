@@ -1,9 +1,12 @@
+import { withinBudget } from "@/lib/requestBudget";
 import { local, rows } from "@/lib/local";
 import { uuid } from "@/lib/pilot";
 import { digest, fail, reply } from "@/lib/pilotServer";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 
 export async function POST(req: Request) {
+  if (!withinBudget(req, "report/case", 90))
+    return fail("Please retry in one minute.", 429);
   const body = await req.json().catch(() => null);
   if (typeof body?.receipt !== "string" || !uuid.test(body.receipt))
     return fail("Enter your private receipt.", 400);
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
       .from("pilot_events")
       .select("action,created_at")
       .eq("incident_id", data.incident_id)
-      .not("action", "in", "(Approve,Link)")
+      .not("action", "in", "(Approve,Link,Proof rejected)")
       .order("id");
     if (result.error) return fail();
     history = result.data;

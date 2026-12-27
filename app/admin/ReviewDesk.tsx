@@ -54,6 +54,7 @@ export default function Admin({
     [queue, setQueue] = useState<Queue | null>(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const [otpEmail, setOtpEmail] = useState("");
   const [client] = useState(() =>
     local
       ? null
@@ -107,14 +108,42 @@ export default function Admin({
         setToken(key);
         return;
       }
-      const { data } = await client.auth.signInWithPassword({
-        email: String(f.get("email")),
-        password: String(f.get("password")),
+      const email = String(f.get("email")).trim();
+      if (!otpEmail) {
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false },
+        });
+        if (error) {
+          setMessage(
+            "Code unavailable. Check your enrollment, mail settings or retry later.",
+          );
+          return;
+        }
+        setOtpEmail(email);
+        setMessage("Enter the verification code from your email.");
+        return;
+      }
+      const { data, error } = await client.auth.verifyOtp({
+        email: otpEmail,
+        token: String(f.get("code")).trim(),
+        type: "email",
       });
-      if (!data.session) throw Error();
+      if (error || !data.session) {
+        setMessage("Invalid or expired code. Request a new code.");
+        return;
+      }
+      setOtpEmail("");
       const key = data.session.access_token;
-      setQueue(await api(key));
-      setToken(key);
+      try {
+        setQueue(await api(key));
+        setToken(key);
+      } catch {
+        await client.auth.signOut({ scope: "local" });
+        setMessage(
+          "Email verified. Reviewer access requires enrollment by the project owner. Sign in again after enrollment.",
+        );
+      }
     });
   }
   const [decision, choose] = useState<{
@@ -200,14 +229,51 @@ export default function Admin({
               ) : (
                 <label>
                   Staff email
-                  <input type="email" name="email" required />
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    readOnly={!!otpEmail}
+                    required
+                  />
                 </label>
               )}
-              <label>
-                {local ? "Local reviewer key" : "Password"}
-                <input type="password" name="password" required />
-              </label>
-              <button>Sign in</button>
+              {local ? (
+                <label>
+                  Local reviewer key
+                  <input type="password" name="password" required />
+                </label>
+              ) : (
+                otpEmail && (
+                  <label>
+                    Email code
+                    <input
+                      name="code"
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      required
+                    />
+                  </label>
+                )
+              )}
+              <button>
+                {local
+                  ? "Sign in"
+                  : otpEmail
+                    ? "Verify code"
+                    : "Email me a code"}
+              </button>
+              {otpEmail && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpEmail("");
+                    setMessage("");
+                  }}
+                >
+                  Start again
+                </button>
+              )}
             </form>
           ) : (
             <>
