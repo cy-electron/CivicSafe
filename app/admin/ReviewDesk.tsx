@@ -1,12 +1,17 @@
 "use client";
 import ReportForm from "../report/ReportForm";
 import ReviewProof, { Proof } from "./ReviewProof";
-import { metres } from "@/lib/community";
+import {
+  candidates,
+  MatchPanel,
+  ContactFields,
+  type Records,
+} from "./Investigation";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { transitions } from "@/lib/pilot";
-import ReviewerInsights from "./ReviewerInsights";
+import Workspace from "./Workspace";
 import Navbar from "../components/Navbar";
 type Entry = {
   id: string;
@@ -14,11 +19,22 @@ type Entry = {
   latitude: number;
   longitude: number;
 };
-type Queue = {
+export type Queue = Records & {
+  plans: {
+    id: string;
+    incident_id: string;
+    day: string;
+    alias: string;
+    kind: string;
+  }[];
+  support: Record<string, number>;
+  instagram: { webhook: boolean; account: boolean; media: boolean };
+  team: { id: string; name: string }[];
   proofs: Proof[];
   staff: string;
   messages: { id: string; topic: string; body: string }[];
   events: {
+    actor: string;
     incident_id: string;
     action: string;
     note: string;
@@ -35,6 +51,11 @@ type Queue = {
     id: string;
     area: string;
     status: string;
+    owner_id: string | null;
+    priority: string;
+    revision: number;
+    authority: string | null;
+    created_at: string;
     updated_at: string;
     sample: boolean;
     category: string;
@@ -44,17 +65,23 @@ type Queue = {
     pilot_reports: Entry[];
   }[];
 };
+class DeskError extends Error {}
 export default function Admin({
   local,
   xReady,
+  intake,
+  passwordLogin,
 }: {
   local: boolean;
+  intake: boolean;
+  passwordLogin: boolean;
   xReady?: boolean;
 }) {
   const [token, setToken] = useState(""),
     [queue, setQueue] = useState<Queue | null>(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const [usePassword, togglePassword] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
   const [client] = useState(() =>
     local
@@ -76,8 +103,12 @@ export default function Admin({
     setMessage("");
     try {
       await work();
-    } catch {
-      setMessage("Request failed. Check access and refresh.");
+    } catch (err) {
+      setMessage(
+        err instanceof DeskError
+          ? err.message
+          : "Request failed. Check access and refresh.",
+      );
     } finally {
       setBusy(false);
     }
@@ -96,21 +127,29 @@ export default function Admin({
       setQueue(null);
       setToken("");
     }
-    if (!r.ok) throw Error();
+    if (!r.ok)
+      throw new DeskError(
+        (await r.json().catch(() => null))?.message || "Review request failed.",
+      );
     return r.json();
   }
+  useEffect(() => {
+    const clear = () => setMessage("");
+    window.addEventListener("hashchange", clear);
+    return () => window.removeEventListener("hashchange", clear);
+  }, []);
   function login(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     run(async () => {
       if (!client) {
-        const key = String(f.get("password"));
+        const key = String(f.get("password")).trim();
         setQueue(await api(key));
         setToken(key);
         return;
       }
       const email = String(f.get("email")).trim();
-      if (!otpEmail) {
+      if (!otpEmail && !usePassword) {
         const { error } = await client.auth.signInWithOtp({
           email,
           options: { shouldCreateUser: false },
@@ -125,13 +164,22 @@ export default function Admin({
         setMessage("Enter the verification code from your email.");
         return;
       }
-      const { data, error } = await client.auth.verifyOtp({
-        email: otpEmail,
-        token: String(f.get("code")).trim(),
-        type: "email",
-      });
+      const { data, error } = usePassword
+        ? await client.auth.signInWithPassword({
+            email,
+            password: String(f.get("password")),
+          })
+        : await client.auth.verifyOtp({
+            email: otpEmail,
+            token: String(f.get("code")).trim(),
+            type: "email",
+          });
       if (error || !data.session) {
-        setMessage("Invalid or expired code. Request a new code.");
+        setMessage(
+          usePassword
+            ? "Password sign-in failed. Check your details or use an email code."
+            : "Invalid or expired code. Request a new code.",
+        );
         return;
       }
       setOtpEmail("");
@@ -139,10 +187,12 @@ export default function Admin({
       try {
         setQueue(await api(key));
         setToken(key);
-      } catch {
+      } catch (err) {
         await client.auth.signOut({ scope: "local" });
         setMessage(
-          "Email verified. Reviewer access requires enrollment by the project owner. Sign in again after enrollment.",
+          err instanceof DeskError
+            ? err.message
+            : "Reviewer access requires enrollment by the project owner. Sign in again after enrollment.",
         );
       }
     });
@@ -152,13 +202,31 @@ export default function Admin({
     operation: string;
   } | null>(null);
   function act(target: string, operation: string, related?: string) {
+    if (operation === "Approve" && queue) {
+      const report = queue.reports.find((r) => r.id === target);
+      if (
+        report &&
+        candidates(queue, report, local).length &&
+        !confirm(
+          "A nearby case may match. Have you checked the evidence and confirmed this is a separate issue?",
+        )
+      )
+        return;
+    }
     if (!["Claim", "Release", "Link", "Approve"].includes(operation)) {
       choose({ target, operation });
       return;
     }
     run(async () => {
       await api(token, { target, operation, related });
-      setQueue(await api(token));
+      const updated: Queue = await api(token);
+      setQueue(updated);
+      if (operation === "Approve" || operation === "Link") {
+        const match = updated.incidents.find((i) =>
+          i.pilot_reports.some((r) => r.id === target),
+        );
+        window.location.hash = match ? "cases/" + match.id : "cases";
+      }
     });
   }
   function submitDecision(event: React.FormEvent<HTMLFormElement>) {
@@ -175,7 +243,23 @@ export default function Admin({
       .join(" · ")
       .trim();
     run(async () => {
-      await api(token, { ...decision, office, detail });
+      const contact = ["Forwarded", "Reminder", "Escalation"].includes(
+        decision.operation,
+      );
+      await api(
+        token,
+        contact
+          ? {
+              ...Object.fromEntries(form),
+              ...decision,
+              operation:
+                decision.operation === "Forwarded"
+                  ? "Handoff"
+                  : decision.operation,
+              completed: form.has("completed"),
+            }
+          : { ...decision, office, detail },
+      );
       choose(null);
       setQueue(await api(token));
     });
@@ -213,15 +297,26 @@ export default function Admin({
     );
   }
   const [evidence, setEvidence] = useState("");
+  useEffect(
+    () => () => {
+      if (evidence.startsWith("blob:"))
+        URL.revokeObjectURL(evidence.split("#")[0]);
+    },
+    [evidence],
+  );
   return (
     <main>
-      <Navbar />
+      {!queue && <Navbar />}
       <section
-        className={queue ? "pilot max-w-4xl" : "pilot max-w-xl staffEntry"}
+        className={queue ? "pilot adminShell" : "pilot max-w-xl staffEntry"}
       >
-        <p className="eyebrow">CivicSafe · Staff only</p>
-        <h1>Review desk</h1>
-        <p role="status">{message}</p>
+        {!queue && (
+          <>
+            <p className="eyebrow">CivicSafe · Staff only</p>
+            <h1>Review desk</h1>
+            <p role="status">{message}</p>
+          </>
+        )}
         <fieldset disabled={busy}>
           {!queue ? (
             <form className="panel" onSubmit={login}>
@@ -232,8 +327,8 @@ export default function Admin({
               </p>
               {local ? (
                 <p>
-                  Enter the local reviewer key from .civicsafe/reviewer.txt in
-                  the project folder.
+                  Use reviewer.txt in the local data folder. No email code is
+                  needed.
                 </p>
               ) : (
                 <label>
@@ -247,10 +342,15 @@ export default function Admin({
                   />
                 </label>
               )}
-              {local ? (
+              {local || usePassword ? (
                 <label>
-                  Local reviewer key
-                  <input type="password" name="password" required />
+                  {local ? "Local reviewer key" : "Staff password"}
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    name="password"
+                    required
+                  />
                 </label>
               ) : (
                 otpEmail && (
@@ -266,12 +366,23 @@ export default function Admin({
                 )
               )}
               <button>
-                {local
+                {local || usePassword
                   ? "Sign in"
                   : otpEmail
                     ? "Verify code"
                     : "Email me a code"}
               </button>
+              {passwordLogin && !otpEmail && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    togglePassword(!usePassword);
+                    setMessage("");
+                  }}
+                >
+                  {usePassword ? "Use email code" : "Use password"}
+                </button>
+              )}
               {otpEmail && (
                 <button
                   type="button"
@@ -286,257 +397,255 @@ export default function Admin({
             </form>
           ) : (
             <>
-              <button
-                onClick={() => run(async () => setQueue(await api(token)))}
-              >
-                Refresh
-              </button>{" "}
-              <button
-                onClick={() => {
-                  choose(null);
-                  setToken("");
-                  setQueue(null);
-                  setEvidence("");
-                  void client?.auth.signOut({ scope: "local" });
-                }}
-              >
-                Sign out
-              </button>
-              {evidence && (
-                <dialog
-                  open
-                  className="fixed inset-0 m-auto p-6 rounded-xl z-50 shadow-xl"
-                >
-                  <button
-                    onClick={() => {
-                      if (evidence.startsWith("blob:"))
-                        URL.revokeObjectURL(evidence.split("#")[0]);
-                      setEvidence("");
-                    }}
-                  >
-                    Close
-                  </button>
-                  {evidence.includes(".mp4?") ? (
-                    <video controls src={evidence} className="max-h-[65vh]" />
-                  ) : (
-                    <Image
-                      width={900}
-                      height={700}
-                      unoptimized
-                      alt="Report evidence"
-                      src={evidence}
-                      className="max-h-[65vh] object-contain"
-                    />
-                  )}
-                </dialog>
-              )}
-              <nav className="support tools" aria-label="Reviewer queues">
-                <a href="#reports">Reports ({queue.reports.length})</a>
-                <a href="#cleanup">Cleanup proofs ({queue.proofs.length})</a>
-                <a href="#messages">Messages ({queue.messages.length})</a>
-              </nav>
-              <ReviewerInsights
-                key={
-                  queue.incidents.map((i) => i.updated_at).join(",") +
-                  queue.reports.length
+              <Workspace
+                queue={queue}
+                act={act}
+                save={(data, done) =>
+                  run(async () => {
+                    await api(token, data);
+                    setQueue(await api(token));
+                    done?.();
+                    setMessage("Changes saved.");
+                  })
                 }
-                reports={queue.reports}
-                proofs={queue.proofs.length}
-              />
-              <h2 id="messages">Messages · {queue.messages.length}</h2>
-              {queue.messages.map((m) => (
-                <article key={m.id}>
-                  <strong>{m.topic}</strong>
-                  <p>{m.body}</p>
-                  <button
-                    onClick={() =>
-                      run(async () => {
-                        await api(token, { target: m.id, operation: "Handle" });
-                        setQueue(await api(token));
-                      })
-                    }
-                  >
-                    Mark handled
-                  </button>
-                </article>
-              ))}
-              {xReady && (
-                <button
-                  onClick={() =>
-                    run(async () => {
-                      const response = await fetch("/api/social?network=x", {
-                        method: "POST",
-                        headers: { Authorization: "Bearer " + token },
-                      });
-                      if (!response.ok) throw Error();
-                      setQueue(await api(token));
-                    })
-                  }
-                >
-                  Check X mentions
-                </button>
-              )}
-              <details>
-                <summary>Import a post from social media</summary>
-                <ReportForm enabled staffToken={token} />
-                <button
-                  onClick={() => run(async () => setQueue(await api(token)))}
-                >
-                  Reload imported cases
-                </button>
-              </details>
-              <h2 id="reports">Awaiting review · {queue.reports.length}</h2>
-              {!queue.reports.length && (
-                <article>
-                  No reports waiting. <a href="/report">Submit a report</a> to
-                  begin.
-                </article>
-              )}
-              {queue.reports.map((r) => (
-                <article key={r.id}>
-                  <strong>
-                    {r.source} · {r.category} · {r.area} ·{" "}
-                    {new Date(r.created_at).toLocaleString("en-IN")}
-                  </strong>
-                  {entry(r)}
-                  <p>
-                    Check the pin is a public incident site and safe to publish
-                    before creating a case.
-                  </p>
-                  {!r.owner_id ? (
-                    <button onClick={() => act(r.id, "Claim")}>Claim</button>
-                  ) : r.owner_id !== queue.staff ? (
-                    <p>Assigned to another reviewer</p>
-                  ) : (
-                    <>
-                      {["Approve", "Reject", "Release"].map((a) => (
-                        <button key={a} onClick={() => act(r.id, a)}>
-                          {a === "Approve" ? "Create incident" : a}
-                        </button>
-                      ))}
-                      <label>
-                        Or link to an existing incident
-                        <select
-                          value=""
-                          onChange={(e) => {
-                            if (
-                              e.target.value &&
-                              confirm(
-                                "Link this report to the selected incident?",
-                              )
-                            )
-                              act(r.id, "Link", e.target.value);
+                intake={intake}
+                local={local}
+                busy={busy}
+                message={message}
+                actions={
+                  <>
+                    {" "}
+                    <button
+                      onClick={() =>
+                        run(async () => setQueue(await api(token)))
+                      }
+                    >
+                      Refresh
+                    </button>{" "}
+                    <button
+                      onClick={() => {
+                        history.replaceState(null, "", location.pathname);
+                        choose(null);
+                        setToken("");
+                        setQueue(null);
+                        setEvidence("");
+                        void client?.auth.signOut({ scope: "local" });
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </>
+                }
+                account={
+                  <>
+                    {" "}
+                    {passwordLogin && !usePassword && (
+                      <details>
+                        <summary>Set a reviewer password</summary>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const form = e.currentTarget;
+                            const fields = new FormData(form);
+                            const password = String(fields.get("newPassword"));
+                            if (password !== fields.get("repeat")) {
+                              setMessage("Passwords must match.");
+                              return;
+                            }
+                            run(async () => {
+                              if (!client) return;
+                              const { error } = await client.auth.updateUser({
+                                password,
+                              });
+                              form.reset();
+                              setMessage(
+                                error
+                                  ? "Could not update password. Sign in again with a fresh code and retry."
+                                  : "Password saved. Choose Use password next time you sign in.",
+                              );
+                            });
                           }}
                         >
-                          <option value="">
-                            Select after comparing evidence
-                          </option>
-                          {queue.incidents
-                            .filter(
-                              (i) =>
-                                !i.sample &&
-                                i.area === r.area &&
-                                i.category === r.category &&
-                                metres(
-                                  i.latitude,
-                                  i.longitude,
-                                  r.latitude,
-                                  r.longitude,
-                                ) <= 20 &&
-                                i.status !== "Confirmed resolved",
-                            )
-                            .map((i) => (
-                              <option key={i.id} value={i.id}>
-                                {i.id.slice(0, 8)} ·{" "}
-                                {i.pilot_reports?.[0]?.description.slice(0, 60)}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                    </>
-                  )}
-                </article>
-              ))}
-              {decision && (
-                <div className="veil">
-                  <form
-                    className="desk"
-                    onSubmit={submitDecision}
-                    role="dialog"
-                    aria-label="Record decision"
-                  >
-                    <p className="eyebrow">
-                      Case {decision.target.slice(0, 8)}
-                    </p>
-                    <h2>{decision.operation}</h2>
-                    {decision.operation === "Forwarded" && (
-                      <>
+                          <p>
+                            This changes your Supabase account password. Use a
+                            unique password of at least 15 characters.
+                          </p>
+                          <label>
+                            New password
+                            <input
+                              type="password"
+                              name="newPassword"
+                              minLength={15}
+                              autoComplete="new-password"
+                              required
+                            />
+                          </label>
+                          <label>
+                            Repeat password
+                            <input
+                              type="password"
+                              name="repeat"
+                              minLength={15}
+                              autoComplete="new-password"
+                              required
+                            />
+                          </label>
+                          <button>Save password</button>
+                        </form>
+                      </details>
+                    )}
+                  </>
+                }
+                messages={
+                  <>
+                    {" "}
+                    {queue.messages.map((m) => (
+                      <article key={m.id}>
+                        <strong>{m.topic}</strong>
+                        <p>{m.body}</p>
+                        <button
+                          onClick={() =>
+                            run(async () => {
+                              await api(token, {
+                                target: m.id,
+                                operation: "Handle",
+                              });
+                              setQueue(await api(token));
+                            })
+                          }
+                        >
+                          Mark handled
+                        </button>
+                      </article>
+                    ))}
+                  </>
+                }
+                inbox={
+                  <>
+                    {" "}
+                    {xReady && (
+                      <button
+                        onClick={() =>
+                          run(async () => {
+                            const response = await fetch(
+                              "/api/social?network=x",
+                              {
+                                method: "POST",
+                                headers: { Authorization: "Bearer " + token },
+                              },
+                            );
+                            if (!response.ok) throw Error();
+                            setQueue(await api(token));
+                          })
+                        }
+                      >
+                        Check X mentions
+                      </button>
+                    )}
+                    <details>
+                      <summary>Import a post from social media</summary>
+                      <div className="planBox">
+                        <h3>Instagram · @civicsafe</h3>
                         <p>
-                          Record only a completed handoff. This does not send a
-                          message.
+                          Configuration only. Check delivery with a real mention
+                          after connection.
                         </p>
-                        <label>
-                          Authority name (public)
-                          <input name="office" maxLength={100} required />
-                        </label>
-                        <label>
-                          Channel
-                          <select name="channel">
-                            <option>Municipal portal</option>
-                            <option>Email</option>
-                            <option>In person</option>
-                            <option>Phone</option>
-                          </select>
-                        </label>
-                        <label>
-                          Official reference, if provided
-                          <input name="reference" maxLength={120} />
-                        </label>
+                        {Object.entries({
+                          Webhook: queue.instagram.webhook,
+                          Account: queue.instagram.account,
+                          "Media access": queue.instagram.media,
+                        }).map(([k, v]) => (
+                          <p key={k}>
+                            {k} · {v ? "Configured" : "Missing settings"}
+                          </p>
+                        ))}
+                        <p>
+                          Webhook endpoint <code>/api/social</code>
+                        </p>
+                        <p>
+                          Supported caption format{" "}
+                          <code>
+                            @civicsafe Garbage dumping pin: 19.06000,72.83600
+                          </code>
+                        </p>
+                        <p>
+                          Use a public incident pin only. Missing media or
+                          location goes to Messages for manual checks. Never
+                          include a reporter’s handle in case notes.
+                        </p>
+                      </div>
+                      <ReportForm enabled staffToken={token} />
+                      <button
+                        onClick={() =>
+                          run(async () => setQueue(await api(token)))
+                        }
+                      >
+                        Reload imported cases
+                      </button>
+                    </details>
+                  </>
+                }
+                assign={(i, owner, priority) =>
+                  run(async () => {
+                    await api(token, {
+                      operation: "Assign",
+                      target: i.id,
+                      owner,
+                      priority,
+                      revision: i.revision,
+                    });
+                    setQueue(await api(token));
+                    setMessage("Assignment saved.");
+                  })
+                }
+                report={(r) => (
+                  <article key={r.id}>
+                    <strong>
+                      <span className="tag blue">{r.source}</span> {r.category}{" "}
+                      · {r.area} ·{" "}
+                      <span className="tag amber">
+                        {!r.owner_id
+                          ? "Unclaimed"
+                          : r.owner_id === queue.staff
+                            ? "Assigned to you"
+                            : queue.team.find((t) => t.id === r.owner_id)
+                                ?.name || "Assigned"}
+                      </span>{" "}
+                      {new Date(r.created_at).toLocaleString("en-IN")}
+                    </strong>
+                    {entry(r)}
+                    <MatchPanel
+                      q={queue}
+                      r={r}
+                      practice={local}
+                      entry={entry}
+                      link={(id) => act(r.id, "Link", id)}
+                    />
+                    <p>
+                      Check the pin is a public incident site and safe to
+                      publish before creating a case.
+                    </p>
+                    {!r.owner_id ? (
+                      <button onClick={() => act(r.id, "Claim")}>Claim</button>
+                    ) : r.owner_id !== queue.staff ? (
+                      <p>Assigned to another reviewer</p>
+                    ) : (
+                      <>
+                        {["Approve", "Reject", "Release"].map((a) => (
+                          <button key={a} onClick={() => act(r.id, a)}>
+                            {a === "Approve" ? "Create incident" : a}
+                          </button>
+                        ))}
                       </>
                     )}
-                    <label>
-                      Private notes · reason, source and date
-                      <textarea name="detail" required maxLength={800} />
-                    </label>
-                    <button type="submit">Save decision</button>
-                    <button type="button" onClick={() => choose(null)}>
-                      Cancel
-                    </button>
-                    {message && <p role="alert">{message}</p>}
-                  </form>
-                </div>
-              )}
-              <h2 id="cleanup">
-                Cases · {queue.proofs.length} cleanup submissions waiting
-              </h2>
-              <p>
-                Record actions already taken. These buttons do not send
-                messages.
-              </p>
-              {queue.incidents
-                .slice()
-                .sort(
-                  (a, b) =>
-                    Number(queue.proofs.some((p) => p.incident_id === b.id)) -
-                    Number(queue.proofs.some((p) => p.incident_id === a.id)),
-                )
-                .map((i) => (
+                  </article>
+                )}
+                incident={(i) => (
                   <article key={i.id}>
                     <strong>
                       {i.sample ? "DEMO · " : ""}
                       {i.id.slice(0, 8)} · {i.area} · {i.category} · {i.status}
                     </strong>
-                    {i.status === "Forwarded" && (
-                      <p>
-                        Follow-up due{" "}
-                        {new Date(
-                          Date.parse(i.updated_at) + 7 * 86400000,
-                        ).toLocaleDateString("en-IN", {
-                          timeZone: "Asia/Kolkata",
-                        })}{" "}
-                        · Check for a response
-                      </p>
-                    )}
                     {i.pilot_reports?.map(entry)}
                     <p>
                       <a
@@ -554,6 +663,7 @@ export default function Admin({
                         <ReviewProof
                           key={p.id}
                           item={p}
+                          original={i.pilot_reports[0]?.id}
                           token={token}
                           decide={(accepted, share) =>
                             run(async () => {
@@ -568,17 +678,7 @@ export default function Admin({
                           }
                         />
                       ))}
-                    <details>
-                      <summary>Action history</summary>
-                      {queue.events
-                        .filter((e) => e.incident_id === i.id)
-                        .map((e, n) => (
-                          <p key={n}>
-                            {new Date(e.created_at).toLocaleString("en-IN")} ·{" "}
-                            {e.action} {e.note}
-                          </p>
-                        ))}
-                    </details>
+
                     {transitions[i.status]
                       ?.filter((a) => a !== "Confirmed resolved")
                       .map((a) => (
@@ -587,7 +687,83 @@ export default function Admin({
                         </button>
                       ))}
                   </article>
-                ))}
+                )}
+              >
+                {decision && (
+                  <div className="veil">
+                    <form
+                      className="desk"
+                      onSubmit={submitDecision}
+                      role="dialog"
+                      aria-label="Record decision"
+                    >
+                      <p className="eyebrow">
+                        Case {decision.target.slice(0, 8)}
+                      </p>
+                      <h2>{decision.operation}</h2>
+                      {["Forwarded", "Reminder", "Escalation"].includes(
+                        decision.operation,
+                      ) && (
+                        <ContactFields
+                          q={queue}
+                          i={
+                            queue.incidents.find(
+                              (i) => i.id === decision.target,
+                            )!
+                          }
+                          step={
+                            decision.operation === "Forwarded"
+                              ? "Handoff"
+                              : decision.operation
+                          }
+                        />
+                      )}
+                      <label>
+                        Private notes · reason, source and date
+                        <textarea
+                          name="detail"
+                          required
+                          minLength={3}
+                          maxLength={800}
+                        />
+                      </label>
+                      <button type="submit">Save decision</button>
+                      <button type="button" onClick={() => choose(null)}>
+                        Cancel
+                      </button>
+                      {message && <p role="alert">{message}</p>}
+                    </form>
+                  </div>
+                )}
+                {evidence && (
+                  <dialog
+                    open
+                    className="fixed inset-0 m-auto p-6 rounded-xl z-50 shadow-xl"
+                  >
+                    <button
+                      onClick={() => {
+                        if (evidence.startsWith("blob:"))
+                          URL.revokeObjectURL(evidence.split("#")[0]);
+                        setEvidence("");
+                      }}
+                    >
+                      Close
+                    </button>
+                    {evidence.includes(".mp4?") ? (
+                      <video controls src={evidence} className="max-h-[65vh]" />
+                    ) : (
+                      <Image
+                        width={900}
+                        height={700}
+                        unoptimized
+                        alt="Report evidence"
+                        src={evidence}
+                        className="max-h-[65vh] object-contain"
+                      />
+                    )}
+                  </dialog>
+                )}
+              </Workspace>
             </>
           )}
         </fieldset>

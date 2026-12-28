@@ -1,5 +1,6 @@
 "use client";
 import { T } from "@/app/components/Language";
+import { FindCase } from "./CitizenTools";
 import { Outcomes } from "./Outcomes";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -32,16 +33,16 @@ export default function Hero({ enabled }: { enabled: boolean }) {
               <i /> <T text={"MUMBAI CITY & SUBURBAN"} />
             </span>
             <h1>
-              <T text={"Report waste."} />
+              <T text={"See waste?"} />
               <br />
               <em>
-                <T text={"Track the cleanup."} />
+                <T text={"Report it here."} />
               </em>
             </h1>
             <p>
               <T
                 text={
-                  "Pin a garbage hotspot, follow the response and help verify the cleanup with a photo."
+                  "Add a photo or video and mark the spot. Track what happens next, or help your neighbourhood clean up."
                 }
               />
             </p>
@@ -75,6 +76,11 @@ export default function Hero({ enabled }: { enabled: boolean }) {
                 </Link>
               )}
             </div>
+            {enabled && (
+              <Link className="helpJump" href="/community#help">
+                Want to help with a cleanup? <ArrowRight size={17} />
+              </Link>
+            )}
             <small className="inline-flex gap-2 items-center">
               <ShieldCheck size={17} />
               <T
@@ -109,10 +115,10 @@ export default function Hero({ enabled }: { enabled: boolean }) {
             />
           </span>
           <Link href="/transparency">
-            <T text={"View incidents"} /> <ArrowUpRight size={16} />
+            <T text={"View cases"} /> <ArrowUpRight size={16} />
           </Link>
         </div>
-        {["Verified incidents", "Still open", "Confirmed solved"].map(
+        {["Published cases", "Still open", "Verified cleanups"].map(
           (name, n) => (
             <div key={name}>
               <b>
@@ -141,6 +147,7 @@ export default function Hero({ enabled }: { enabled: boolean }) {
           ),
         )}
       </section>
+      {data && <FindCase items={data.incidents} enabled={enabled} />}
       {failed && (
         <p className="wrap">
           <T text={"Incident totals unavailable. Please try again later."} />
@@ -151,9 +158,9 @@ export default function Hero({ enabled }: { enabled: boolean }) {
           <Outcomes rows={data.incidents} compact />
           <div className="communityCall">
             <div>
-              <strong>Celebrate local cleanups</strong>
+              <strong>See the difference in your ward</strong>
               <p>
-                Explore verified results by ward and download a thank-you card.
+                Compare cleanup rates and see verified before-and-after photos.
               </p>
             </div>
             <Link href="/community">Community cleanups →</Link>

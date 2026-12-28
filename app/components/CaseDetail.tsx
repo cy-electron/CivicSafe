@@ -4,10 +4,26 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { shortId } from "@/lib/community";
 import { date, useRegister } from "./Register";
+import SectionLink from "./SectionLink";
 import Recognition from "./Recognition";
+import { Participate } from "./Participate";
+import { ShareCard } from "./CitizenTools";
 import Cleanup from "./Cleanup";
-const MapView = dynamic(() => import("./CaseMap"), { ssr: false });
-export default function CaseDetail({ id }: { id: string }) {
+const MapView = dynamic(() => import("./CaseMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="caseMap" role="status">
+      Loading map…
+    </div>
+  ),
+});
+export default function CaseDetail({
+  id,
+  enabled,
+}: {
+  id: string;
+  enabled: boolean;
+}) {
   const { data, failed } = useRegister(),
     item = data?.incidents.find((i) => i.id === id);
   return (
@@ -45,6 +61,7 @@ export default function CaseDetail({ id }: { id: string }) {
         </article>
       ) : (
         <>
+          <SectionLink />
           <p className="eyebrow">
             <T text={item.sample ? "Demo · " : ""} />
             {shortId(id)} · <T text={item.status} />
@@ -59,18 +76,52 @@ export default function CaseDetail({ id }: { id: string }) {
               <T text={"View history"} />
             </a>
           </p>
+          <p className="caseMeaning">
+            {item.status === "Verified"
+              ? "Our reviewers confirmed the report. The case is still open."
+              : item.status === "Authority reports resolved"
+                ? "The authority says this site is clean. We still need a photo from the site."
+                : item.status === "Confirmed resolved"
+                  ? "A reviewer checked the cleanup photo and its location."
+                  : item.status === "Disputed"
+                    ? "The cleanup is being checked again."
+                    : item.status === "No response"
+                      ? "No reply has been recorded for at least seven days."
+                      : item.authority
+                        ? "With " + item.authority
+                        : "This case is open."}
+          </p>
+          <nav className="caseActions" aria-label="Case actions">
+            {item.latitude != null && item.longitude != null && (
+              <>
+                <a href="#location">See map</a>
+                <a href="#proof">
+                  {item.status === "Confirmed resolved"
+                    ? "Cleanup result"
+                    : enabled
+                      ? "Send cleanup photo"
+                      : "Cleanup details"}
+                </a>
+              </>
+            )}
+            {item.status !== "Confirmed resolved" && (
+              <a href="#help">Support or volunteer ↓</a>
+            )}
+          </nav>
           <Recognition item={item} />
+          {item.status !== "Confirmed resolved" && <Participate item={item} />}
           {item.latitude != null && item.longitude != null && (
             <>
-              <p>
+              <p id="location">
                 <T text={"Incident pin ·"} /> {item.latitude.toFixed(5)},{" "}
                 {item.longitude.toFixed(5)} · {item.radius_m}{" "}
                 <T text={"m cleanup radius"} />
               </p>
               <MapView cases={[item]} detail />
-              <Cleanup item={item} />
+              <Cleanup item={item} enabled={enabled} />
             </>
           )}
+          <ShareCard item={item} />
           <article id="history" className="history">
             <h2>
               <T text={"Case history"} />

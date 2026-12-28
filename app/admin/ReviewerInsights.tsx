@@ -22,17 +22,17 @@ export default function ReviewerInsights({
       <article>
         <h2>Review workload</h2>
         <p>
-          Current queue only · Up to 100 pending reports. Age starts at
+          Current queue only. Age starts at
           submission.
         </p>
         <div className="signal">
-          <a href="#reports">
+          <a href="#inbox">
             <b>{unclaimed}</b>Unclaimed
           </a>
-          <a href="#reports">
+          <a href="#inbox">
             <b>{old}</b>Waiting 24+ hours
           </a>
-          <a href="#cleanup">
+          <a href="#proofs">
             <b>{proofs}</b>Cleanup photos
           </a>
         </div>

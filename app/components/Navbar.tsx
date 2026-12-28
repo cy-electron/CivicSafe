@@ -4,15 +4,19 @@ import { T } from "@/app/components/Language";
 import { MapPinCheck, Plus, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 export default function Navbar() {
+  const toggle = useRef<HTMLButtonElement>(null);
   const path = usePathname(),
     [open, setOpen] = useState(false);
   return (
     <header
       className="top"
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          toggle.current?.focus();
+        }
       }}
     >
       <div className="wrap nav">
@@ -22,11 +26,17 @@ export default function Navbar() {
           </span>
           CivicSafe
         </Link>
-        <nav id="site-nav" className={open ? "links show" : "links"}>
+        <nav
+          onClick={() => setOpen(false)}
+          aria-label="Main"
+          id="site-nav"
+          className={open ? "links show" : "links"}
+        >
           {[
             ["/", "Home"],
             ["/dashboard", "Track report"],
             ["/transparency", "Explore cases"],
+            ["/community", "Community"],
             ["/about", "About"],
             ["/contact", "Contact"],
           ].map(([href, name]) => (
@@ -46,6 +56,7 @@ export default function Navbar() {
         {/* <LanguagePicker /> */}
         <button
           type="button"
+          ref={toggle}
           className="toggle"
           aria-label="Navigation"
           aria-controls="site-nav"

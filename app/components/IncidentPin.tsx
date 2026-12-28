@@ -59,6 +59,21 @@ export default function IncidentPin({
         <button type="button" onClick={() => map?.fitBounds(mumbai)}>
           <T text={"Fit Mumbai"} />
         </button>
+        {pick && (
+          <button
+            type="button"
+            disabled={!map}
+            onClick={() => {
+              if (!map) return;
+              const center = map.getCenter();
+              const spot: Point = [center.lat, center.lng];
+              manual.current = spot;
+              pick(spot);
+            }}
+          >
+            Pin map centre
+          </button>
+        )}
       </div>
       <MapContainer
         ref={setMap}

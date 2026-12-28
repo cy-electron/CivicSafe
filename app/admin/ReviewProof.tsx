@@ -9,10 +9,12 @@ export type Proof = {
 };
 export default function ReviewProof({
   item,
+  original,
   token,
   decide,
 }: {
   item: Proof;
+  original?: string;
   token: string;
   decide: (accepted: boolean, share: boolean) => void;
 }) {
@@ -21,6 +23,9 @@ export default function ReviewProof({
     [error, notice] = useState(""),
     [share, allow] = useState(false),
     [match, confirm] = useState(false);
+  const [privateSource, source] = useState(false),
+    [video, isVideo] = useState(false),
+    [loading, load] = useState(false);
   useEffect(
     () => () => {
       if (prior) URL.revokeObjectURL(prior);
@@ -29,6 +34,7 @@ export default function ReviewProof({
     [url, prior],
   );
   async function preview() {
+    load(true);
     try {
       const res = await fetch("/api/proof?review=" + item.id, {
         headers: { Authorization: "Bearer " + token },
@@ -42,11 +48,30 @@ export default function ReviewProof({
         );
         if (!first.ok) throw Error();
         setPrior(URL.createObjectURL(await first.blob()));
+      } else if (original) {
+        const response = await fetch("/api/admin?evidence=" + original, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!response.ok) throw Error();
+        if (
+          response.headers.get("content-type")?.includes("application/json")
+        ) {
+          const { url } = await response.json();
+          isVideo(/\.mp4(?:\?|$)/i.test(url));
+          setPrior(url);
+        } else {
+          const evidence = await response.blob();
+          isVideo(evidence.type === "video/mp4");
+          setPrior(URL.createObjectURL(evidence));
+        }
+        source(true);
       }
       set(URL.createObjectURL(after));
       notice("");
     } catch {
       notice("Could not load all evidence. Retry before deciding.");
+    } finally {
+      load(false);
     }
   }
   return (
@@ -54,31 +79,45 @@ export default function ReviewProof({
       <h3>Cleanup proof · {Math.ceil(item.distance_m)} m from the case pin</h3>
       {error && <p role="alert">{error}</p>}
       {!url ? (
-        <button onClick={preview}>Review cleanup photo</button>
+        <button disabled={loading} onClick={preview}>
+          Review cleanup photo
+        </button>
       ) : (
         <>
-          {prior && (
-            <>
-              <h3>Before · contributor photo</h3>
+          <div className="photoPair">
+            {prior && (
+              <figure>
+                <h3>
+                  {privateSource
+                    ? "Original report · private"
+                    : "Before · contributor photo"}
+                </h3>
+                {video ? (
+                  <video controls src={prior} className="max-h-72" />
+                ) : (
+                  <Image
+                    unoptimized
+                    width={540}
+                    height={380}
+                    className="max-h-72 object-contain"
+                    src={prior}
+                    alt="Before cleanup"
+                  />
+                )}
+              </figure>
+            )}
+            <figure>
+              <h3>After</h3>
               <Image
                 unoptimized
                 width={540}
                 height={380}
                 className="max-h-72 object-contain"
-                src={prior}
-                alt="Before cleanup"
+                src={url}
+                alt="Pending cleanup evidence"
               />
-              <h3>After</h3>
-            </>
-          )}
-          <Image
-            unoptimized
-            width={540}
-            height={380}
-            className="max-h-72 object-contain"
-            src={url}
-            alt="Pending cleanup evidence"
-          />
+            </figure>
+          </div>
           <label className="check">
             <input
               type="checkbox"
@@ -95,8 +134,8 @@ export default function ReviewProof({
                 checked={share}
                 onChange={(e) => allow(e.target.checked)}
               />
-              I checked for faces, plates and identifiers. Publish all consented
-              photos shown above.
+              I checked for faces, plates and identifiers. Publish consented
+              cleanup photos only. Original report evidence stays private.
             </label>
           ) : (
             <p>Private proof. No publication consent.</p>

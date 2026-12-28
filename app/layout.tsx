@@ -5,6 +5,7 @@ import { T } from "@/app/components/Language";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./service.css";
+import "./citizens.css";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata = {

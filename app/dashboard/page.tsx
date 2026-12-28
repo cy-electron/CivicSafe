@@ -1,6 +1,7 @@
 import { T } from "@/app/components/Language";
 import Navbar from "../components/Navbar";
 import Link from "next/link";
+import { MyCases } from "../components/Participate";
 import Tracker from "../components/Tracker";
 export const metadata = { title: "Track a report · CivicSafe" };
 export default function Dashboard() {
@@ -17,25 +18,18 @@ export default function Dashboard() {
         <p>
           <T
             text={
-              "Paste the receipt shown after submission to check the latest status. Keep this code private."
+              "Enter a private receipt or a public case ID starting with CS-. Keep your receipt private."
             }
           />
         </p>
         <Tracker />
+        <MyCases />
         <aside className="support">
-          <h3>
-            <T text={"Have a public case ID?"} />
-          </h3>
+          <h3>Lost your receipt?</h3>
           <p>
-            <T text={"Look up a code beginning with CS- in"} />{" "}
-            <Link href="/transparency">
-              <T text={"Explore cases"} />
-            </Link>
-            <T
-              text={
-                ". You can also search by ward if you lost your receipt. Private codes cannot be recovered."
-              }
-            />
+            Private receipts cannot be recovered. If the case has been approved,{" "}
+            <Link href="/transparency">search by area and category</Link> to
+            find its public updates.
           </p>
         </aside>
       </section>

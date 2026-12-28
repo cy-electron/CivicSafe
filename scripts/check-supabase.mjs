@@ -16,12 +16,19 @@ for (const table of [
   "pilot_proofs",
   "pilot_messages",
   "pilot_events",
+  "pilot_assignments",
+  "pilot_offices",
+  "pilot_journal",
+  "pilot_plans",
+  "pilot_volunteers",
+  "pilot_support",
 ]) {
   const { error, count } = await server
     .from(table)
-    .select("id", { count: "exact", head: true });
-  assert.ok(!error, table + " server read failed " + error?.code);
-  const denied = await anon.from(table).select("id", { head: true });
+    .select("*", { count: "exact" })
+    .limit(0);
+  assert.ok(!error, table + " server read failed " + error?.code + (error?.code === "PGRST205" ? " (check migrations and API schema cache)" : ""));
+  const denied = await anon.from(table).select("*").limit(0);
   assert.ok(
     [401, 403].includes(denied.status),
     table + " unexpected anonymous response " + denied.status,

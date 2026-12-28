@@ -8,8 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test tests/pilot.test.mjs tests/instagram.test.mjs",
+    "practice": "node scripts/local.mjs 3008 --practice",
     "local": "node scripts/local.mjs",
     "check:db": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs",
+    "test:usability": "node tests/usability.mjs --verify",
+    "test:citizen": "node tests/citizen.mjs",
+    "test:operations": "node tests/operations-db.mjs && node tests/operations.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:smoke": "node tests/smoke.mjs"
   },

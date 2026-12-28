@@ -56,7 +56,7 @@ const fs = require("fs"),
       permissions: ["geolocation"],
     });
     const page = await context.newPage();
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(18000);
     page.on("pageerror", (e) => console.log(e.message.slice(0, 150)));
     page.on("response", (r) => {
       if (r.url().startsWith(base + "/api/"))
@@ -166,6 +166,11 @@ const fs = require("fs"),
     await click("Submit for review");
     await see("Received for review");
     const receipt = await page.locator("code").innerText();
+    const [savedReceipt] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByText("Download private receipt").click(),
+    ]);
+    assert(!savedReceipt.suggestedFilename().includes(receipt));
     await click("Check status");
     await see("Under review");
     assert.ok(!page.url().includes(receipt));
@@ -176,13 +181,32 @@ const fs = require("fs"),
     await go("/admin");
     await page.locator("input[type=password]").fill(key);
     await click("Sign in");
-    await see("Synthetic test waste");
+    const section = async (name) =>
+      page
+        .getByRole("navigation", { name: "Reviewer queues" })
+        .getByText(name, { exact: false })
+        .click();
+    await section("Analytics");
     await see("Review workload");
     await page.locator(".operations summary").first().click();
     await see("Where work is pending");
     await page.getByRole("navigation", { name: "Reviewer queues" }).waitFor();
     await page.screenshot({ path: ".civicsafe/reviewer-test.png" });
+    await section("Authorities");
+    await click("Add authority");
+    for (const [name, value] of Object.entries({
+      name: "Synthetic office",
+      ward: "All",
+      department: "Waste",
+      contact: "test@example.invalid",
+    }))
+      await page.locator(".officeForm input[name=" + name + "]").fill(value);
+    await click("Save office");
+    await see("Synthetic office");
+    await section("Messages");
     await click("Mark handled");
+    await section("Report inbox");
+    await see("Synthetic test waste");
     await click("View evidence");
     await page.locator("dialog img").evaluate((i) => i.decode());
     await click("Close");
@@ -196,8 +220,10 @@ const fs = require("fs"),
       "Authority reports resolved",
     ]) {
       await click("Record " + action);
-      if (action === "Forwarded")
-        await page.locator("input[name=office]").fill("Synthetic office");
+      if (action === "Forwarded") {
+        await page.locator("select[name=office]").selectOption({ index: 1 });
+        await page.locator("input[name=completed]").check();
+      }
       await page.locator("textarea[name=detail]").fill("Private test note");
       await click("Save decision");
     }
@@ -298,6 +324,7 @@ const fs = require("fs"),
     );
     await adminPage.bringToFront();
     await click("Refresh");
+    await section("Verification");
     await click("Review cleanup photo");
     await see("Before · contributor photo");
     await page.getByText(/I checked the original/).click();
@@ -310,7 +337,17 @@ const fs = require("fs"),
     );
     await resident.close();
     await go("/dashboard");
-    await page.locator("input").fill(receipt);
+    await page.getByText("Open a saved receipt file").click();
+    await page.locator("input[type=file]").setInputFiles({
+      name: "receipt.txt",
+      mimeType: "text/plain",
+      buffer: fs.readFileSync(await savedReceipt.path()),
+    });
+    await see("Receipt loaded");
+    assert.equal(
+      await page.locator("input[name=receipt]").inputValue(),
+      receipt,
+    );
     await click("Check status");
     await see("Confirmed resolved");
     await page.getByText("View public case", { exact: false }).click();
@@ -338,6 +375,7 @@ const fs = require("fs"),
     assert.equal(await page.locator(".wallCards a").count(), 1);
     assert.ok(!(await page.locator("body").innerText()).includes(receipt));
     await go("/transparency");
+    await click("Analysis");
     await see("100%");
     await see("Cleanup progress");
     await see("Where work is pending");

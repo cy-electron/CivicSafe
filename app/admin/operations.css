@@ -1,0 +1,781 @@
+body:has(.adminShell) footer {
+  display: none;
+}
+.pilot.adminShell {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  background: #f4f7fc;
+  font-size: 14px;
+  color: #142f50;
+}
+.adminShell .ops {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+  min-height: 100dvh;
+  --edge: #dfe6f1;
+  --sub: #536984;
+}
+.ops aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: linear-gradient(165deg, #102d52, #0a203c);
+  color: white;
+  padding: 23px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.ops aside a,
+.ops .metrics a,
+.ops .opsRow,
+.ops section h2 a {
+  text-decoration: none;
+  color: inherit;
+}
+.ops aside a,
+.opsHead,
+.opsHead > span,
+.opsTitle,
+.opsRow,
+.ops section h2,
+.ops section h2 a,
+.legend,
+.assign,
+.ops .filters,
+.ops .filters > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ops aside .opsLogo {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  padding: 0 11px;
+}
+.opsLogo svg {
+  color: #7de8d2;
+}
+.ops aside small {
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 10px;
+  margin: 42px 14px 14px;
+  color: #9fb5d2;
+}
+.ops aside nav a,
+.ops .publicLink {
+  border-radius: 9px;
+  padding: 12px 13px;
+  color: #d1ddef;
+  margin: 4px 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ops aside nav a:hover,
+.ops .publicLink:hover {
+  background: #ffffff15;
+}
+.ops aside nav a[aria-current] {
+  background: #265cd8;
+  color: white;
+  box-shadow: 0 2px 9px #001c4933;
+}
+.ops nav b {
+  margin-left: auto;
+  padding: 0 7px;
+  background: #ffffff21;
+  color: white;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.ops aside .publicLink {
+  margin-top: auto;
+  border-top: 1px solid #ffffff26;
+}
+.opsHead,
+.opsTitle,
+.ops section h2 {
+  justify-content: space-between;
+}
+.opsHead {
+  border-bottom: 1px solid var(--edge);
+  background: white;
+  padding: 12px 3.7%;
+  min-height: 68px;
+  color: var(--sub);
+  font-weight: 600;
+}
+.opsHead em {
+  color: #c0ccde;
+}
+.opsBody,
+.ops section,
+.opsGrid > * {
+  min-width: 0;
+}
+.ops .opsContent {
+  width: 93%;
+  max-width: 1380px;
+  margin: auto;
+  padding: 26px 0 68px;
+}
+.ops .opsTitle {
+  margin-bottom: 22px;
+}
+.ops .opsTitle h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -1.25px;
+}
+.ops .opsHead button:not(.leaflet-control button),
+.ops .opsContent button:not(.leaflet-control button) {
+  border-radius: 8px;
+  margin: 4px 6px 4px 0;
+  font-size: 13px;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+.ops .opsHead button:last-child:not(.leaflet-control button),
+.ops .filters button:not(.leaflet-control button) {
+  background: white;
+  color: #244168;
+  border: 1px solid #ccd9e9;
+  margin-right: 0;
+}
+.ops .opsHead button:last-child:not(.leaflet-control button):hover,
+.ops .filters button:not(.leaflet-control button):hover {
+  background: #edf4ff;
+}
+.ops .opsContent > details:not(.caseItem) {
+  margin: 14px 0;
+}
+.ops .opsContent > details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #1b50bf;
+}
+.ops .metrics,
+.opsGrid,
+.photoPair {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ops .metrics a,
+.opsGrid > section,
+.ops .caseItem,
+.opsContent > section,
+.ops .opsContent > article {
+  background: white;
+  border-radius: 15px;
+  padding: 21px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px 9px #112d5405;
+  margin: 0;
+}
+.ops .metrics a {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--sub);
+  font-size: 13px;
+}
+.ops .metrics a:hover,
+.ops .caseItem:hover {
+  border-color: #9ab6ed;
+}
+.ops .metrics strong {
+  font-size: 34px;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  color: #132e52;
+}
+.ops .metrics i {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.ops .metrics small,
+.ops .opsRow small,
+.ops .caseItem small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ops .blue {
+  background: #eaf1ff;
+  color: #204fbe;
+}
+.ops .purple {
+  background: #f0ecff;
+  color: #6635b0;
+}
+.ops .green {
+  background: #dcf7ef;
+  color: #006855;
+}
+.ops .amber {
+  background: #fff2da;
+  color: #90500a;
+}
+.ops .red {
+  background: #ffe8e8;
+  color: #a32833;
+}
+.ops .tag {
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 30px;
+  padding: 5px 10px;
+  font-weight: 600;
+  width: fit-content;
+}
+.opsGrid {
+  grid-template-columns: 1.65fr 1fr;
+  margin-top: 18px;
+}
+.ops .opsContent h2 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+.ops section h2 a {
+  color: #1a50c7;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.ops .opsContent p {
+  font-size: 14px;
+  color: var(--sub);
+  margin: 9px 0 14px;
+}
+.ops .opsGrid p,
+.ops .legend,
+.ops .ringLabel {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 5px 0 12px;
+}
+.ops .legend {
+  gap: 20px;
+  margin-top: 17px;
+}
+.ops .legend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #3164da;
+  margin-right: 6px;
+}
+.ops .legend span + span:before,
+.weekBars > div > div i + i {
+  background: #0c977d;
+}
+.weekBars {
+  display: flex;
+  margin-top: 32px;
+  justify-content: space-around;
+  background: repeating-linear-gradient(
+    to bottom,
+    #e8eef7 0 1px,
+    transparent 1px 34px
+  );
+  background-size: 100% 137px;
+  background-repeat: no-repeat;
+}
+.weekBars > div {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  color: var(--sub);
+}
+.weekBars > div > div {
+  height: 136px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.weekBars i {
+  position: relative;
+  background: #3164da;
+  width: 26%;
+  max-width: 26px;
+  border-radius: 5px 5px 0 0;
+}
+.weekBars b {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-style: normal;
+}
+.opsRing {
+  margin: 21px auto 16px;
+  border-radius: 50%;
+  width: 158px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.opsRing b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  width: 78%;
+  height: 78%;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.ops .ringLabel {
+  text-align: center;
+  margin-bottom: 0;
+}
+.ops .opsRow {
+  border-top: 1px solid #edf1f6;
+  padding: 13px 0;
+  font-weight: 500;
+  font-size: 14px;
+}
+.ops .opsRow > span:first-of-type {
+  flex: 1;
+}
+.ops a.opsRow:hover strong {
+  color: var(--blue);
+}
+.ops .caseItem,
+.ops .opsContent > article {
+  margin: 10px 0;
+  padding: 17px 20px;
+}
+.ops .caseItem > summary {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 1.6fr 1.2fr 0.8fr 1fr auto;
+  color: #173657;
+}
+.ops .caseItem[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.caseInside {
+  border-top: 1px solid var(--edge);
+  margin-top: 16px;
+}
+.ops .caseInside article {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 12px 0;
+}
+.ops .filters,
+.ops .assign {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ops .filters > div {
+  width: 100%;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 6px;
+}
+.ops .filters input,
+.ops .filters select,
+.ops .assign select {
+  font-size: 14px;
+  padding: 8px 10px;
+  min-height: 40px;
+  margin: 0;
+  width: auto;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.ops .filters input {
+  width: 100%;
+  border: 0;
+}
+.ops .assign {
+  align-items: end;
+  background: #f6f9ff;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.ops .assign label {
+  margin: 0;
+  font-size: 13px;
+  display: grid;
+  gap: 5px;
+}
+.ops .assign button {
+  margin-block: 0 !important;
+}
+.ops .photoPair {
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+}
+.ops .photoPair figure {
+  font-weight: 700;
+  margin-top: 14px;
+}
+.ops .photoPair img {
+  width: 100%;
+  background: #eff4fb;
+  border-radius: 9px;
+  object-fit: contain;
+  margin-top: 5px;
+}
+.ops .reviewPhoto {
+  border-left: 3px solid #245cc5;
+  padding: 14px;
+  background: #f6f9ff;
+  margin: 12px 0;
+}
+.ops .reviewPhoto h3 {
+  font-weight: 650;
+}
+.ops progress {
+  width: 100%;
+}
+@media (max-width: 1150px) {
+  .ops .metrics i {
+    position: static;
+  }
+  .adminShell .ops {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .ops .metrics a,
+  .opsGrid > section {
+    padding: 15px;
+  }
+}
+@media (max-width: 960px) {
+  .adminShell .ops {
+    display: block;
+  }
+  .ops aside {
+    position: static;
+    height: auto;
+    padding: 12px 3%;
+  }
+  .ops aside small,
+  .ops aside .publicLink {
+    display: none;
+  }
+  .ops aside nav {
+    display: flex;
+    overflow-x: auto;
+    margin-top: 8px;
+    gap: 5px;
+  }
+  .ops aside nav a {
+    padding: 10px;
+  }
+  .ops aside .opsLogo {
+    font-size: 19px;
+  }
+  .opsHead {
+    min-height: auto;
+    padding: 6px 3%;
+  }
+}
+@media (max-width: 700px) {
+  .opsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ops .opsContent {
+    padding-top: 18px;
+  }
+  .ops .opsTitle {
+    margin-bottom: 16px;
+  }
+  .ops .caseItem > summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ops .caseItem > summary > svg {
+    display: none;
+  }
+  .ops .opsHead > span {
+    font-size: 0;
+    gap: 0;
+  }
+  .ops .opsHead > span:after {
+    content: "Mumbai";
+    font-size: 13px;
+  }
+  .opsHead em {
+    display: none;
+  }
+  .ops .opsHead button:not(.leaflet-control button) {
+    padding: 8px 10px;
+  }
+  .ops .caseItem,
+  .ops .opsContent > article,
+  .opsContent > section {
+    padding: 14px;
+  }
+  .ops .filters select {
+    flex: 1 1 110px;
+    min-width: 0;
+  }
+  .ops .legend,
+  .ops .opsGrid p {
+    font-size: 12px;
+  }
+  .ops .metrics a {
+    padding: 13px;
+  }
+  .ops .metrics strong {
+    font-size: 28px;
+  }
+  .ops .metrics small {
+    font-size: 11px;
+  }
+  .ops .tag {
+    font-size: 11px;
+  }
+  .ops .opsRow {
+    gap: 7px;
+  }
+  .ops .opsContent h2 {
+    font-size: 17px;
+  }
+  .ops .weekBars small {
+    font-size: 10px;
+  }
+  .ops .assign label {
+    width: 100%;
+  }
+}
+
+body:has(.adminShell) .ribbon {
+  display: none;
+}
+.ops .opsRing {
+  box-shadow: none;
+}
+.ops .opsRow strong a {
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .ops aside nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .ops aside nav a {
+    flex-direction: column;
+    position: relative;
+    gap: 3px;
+    padding: 7px 0;
+    font-size: 11px;
+    letter-spacing: -0.2px;
+    margin: 0;
+  }
+  .ops aside nav a b {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  .ops aside .opsLogo {
+    padding-left: 6px;
+  }
+  .ops .opsHead > span {
+    font-size: 0;
+  }
+  .ops .opsContent > details > summary {
+    min-height: 40px;
+  }
+}
+
+.ops aside {
+  overflow-y: auto;
+}
+.ops .officeForm,
+.ops .caseFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.ops .officeForm {
+  padding: 16px;
+  background: #f6f9ff;
+  border-radius: 12px;
+}
+.ops .officeForm h3,
+.ops .officeForm > div {
+  grid-column: 1/-1;
+}
+.ops .officeForm label {
+  margin: 0;
+}
+.ops .officeForm input,
+.ops .officeForm select {
+  margin: 4px 0;
+}
+.ops h3 {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 9px 0;
+}
+.ops .investigation {
+  padding: 12px 0;
+}
+.ops .caseFacts > div {
+  background: #f4f7fb;
+  color: #50647c;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.ops .caseFacts strong {
+  display: block;
+  color: #132e52;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ops .matchBox,
+.ops .taskNotice {
+  padding: 13px 17px;
+  background: #fff7e8;
+  border-left: 4px solid #e69a27;
+  margin: 13px 0;
+  border-radius: 8px;
+}
+.ops .matchBox h3 {
+  margin-top: 0;
+}
+.ops .matchBox summary,
+.ops .investigation summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+  color: #1b4cae;
+}
+.ops .investigation details {
+  border-bottom: 1px solid #e0e8f5;
+}
+.ops .investigation .caseMap {
+  height: 320px;
+  isolation: isolate;
+}
+.ops .veil {
+  z-index: 1500;
+}
+.ops .veil .desk {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.ops .officeForm input,
+.ops .officeForm select,
+.ops .desk input,
+.ops .desk select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .ops aside nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ops .officeForm,
+  .ops .caseFacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops .veil .desk {
+    padding: 15px;
+  }
+  .ops .matchBox {
+    padding: 10px;
+  }
+  .ops .caseInside .opsRow {
+    flex-wrap: wrap;
+  }
+}
+
+.ops #staffFilters {
+  display: flex;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+}
+.adminShell .ops .opsContent button.filterToggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ops aside nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .ops aside nav a {
+    font-size: 11px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+    min-height: 52px;
+    justify-content: center;
+    padding: 5px 0;
+    letter-spacing: -0.28px;
+  }
+  .ops aside nav a b {
+    right: 0;
+  }
+  .ops aside {
+    padding: 8px 2%;
+  }
+  .ops aside .opsLogo {
+    font-size: 17px;
+  }
+  .ops .opsContent {
+    padding-top: 10px;
+  }
+  .ops .opsTitle {
+    margin-bottom: 10px;
+  }
+  .ops .opsContent .filters {
+    padding: 10px;
+    gap: 4px;
+  }
+  .ops .opsContent .filters > div:first-child {
+    padding: 0;
+    border: 0;
+  }
+  .adminShell .ops .opsContent button.filterToggle {
+    display: inline-flex;
+  }
+  .ops #staffFilters[data-expanded="false"] {
+    display: none;
+  }
+  .ops .opsContent .filters :is(input, select),
+  .ops .opsContent .assign select,
+  .ops .opsContent :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .ops .opsContent button:not(.leaflet-control button) {
+    min-height: 44px;
+  }
+}

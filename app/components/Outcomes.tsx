@@ -161,7 +161,7 @@ export function Outcomes({
           </>
         )}
         {compact && (
-          <Link href="/transparency">
+          <Link href="/transparency#analysis">
             <T text={"Compare all wards →"} />
           </Link>
         )}

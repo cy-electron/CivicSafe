@@ -12,12 +12,12 @@ export default function Public() {
           <T text={"Greater Mumbai · Public data"} />
         </p>
         <h1>
-          <T text={"Mumbai cleanup dashboard"} />
+          <T text={"Explore Mumbai cases"} />
         </h1>
         <p>
           <T
             text={
-              "Search public cases, see hotspots on the map or compare wards. Open a case to share it or submit cleanup proof."
+              "Find an issue near you, check its progress or help with a cleanup."
             }
           />
         </p>
