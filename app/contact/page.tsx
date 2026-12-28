@@ -13,6 +13,16 @@ export default function Contact() {
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    if (
+      /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(
+        String(new FormData(form).get("body")),
+      )
+    ) {
+      set(
+        "Remove the private receipt. For a correction, use the public CS- case ID.",
+      );
+      return;
+    }
     wait(true);
     set("");
     try {
@@ -68,7 +78,7 @@ export default function Contact() {
               </select>
             </label>
             <label>
-              <T text={"Message"} />
+              <T text={"Message · at least 10 characters"} />
               <textarea
                 required
                 minLength={caseId ? caseId.length + 13 : 10}

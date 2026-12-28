@@ -5,7 +5,13 @@ import { useState } from "react";
 import { CasePin, metres, shortId } from "@/lib/community";
 import { maxBytes } from "@/lib/pilot";
 import Comparison from "./Comparison";
-export default function Cleanup({ item }: { item: CasePin }) {
+export default function Cleanup({
+  item,
+  enabled,
+}: {
+  item: CasePin;
+  enabled: boolean;
+}) {
   const [point, pick] = useState<[number, number] | null>(null),
     [msg, set] = useState(""),
     [sent, finish] = useState(false),
@@ -54,7 +60,7 @@ export default function Cleanup({ item }: { item: CasePin }) {
     }
   }
   async function share() {
-    const url = location.href;
+    const url = location.origin + "/cases/" + item.id;
     const text = [
       item.sample ? "DEMO · Fictional case" : "CivicSafe",
       shortId(item.id),
@@ -85,12 +91,13 @@ export default function Cleanup({ item }: { item: CasePin }) {
         await navigator.clipboard.writeText(text + " " + url);
         copy(true);
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
       window.prompt("Copy case link", url);
     }
   }
   return (
-    <article>
+    <article id="proof">
       <h2>
         <T
           text={
@@ -112,8 +119,8 @@ export default function Cleanup({ item }: { item: CasePin }) {
       <button onClick={share}>
         <T text={copied ? "Copied" : "Share case"} />
       </button>
-      {item.sample && item.status === "Confirmed resolved" && (
-        <Comparison id={item.id} demo />
+      {item.sample && !item.photo && item.status === "Confirmed resolved" && (
+        <Comparison category={item.category} id={item.id} demo />
       )}
       {item.photo && (
         <>
@@ -129,7 +136,13 @@ export default function Cleanup({ item }: { item: CasePin }) {
           </a>
         </>
       )}
-      {item.status !== "Confirmed resolved" &&
+      {!enabled && item.status !== "Confirmed resolved" && (
+        <p className="support">
+          Cleanup submissions are paused. Check back later.
+        </p>
+      )}
+      {enabled &&
+        item.status !== "Confirmed resolved" &&
         (sent ? (
           <p role="status">
             <T
@@ -179,7 +192,7 @@ export default function Cleanup({ item }: { item: CasePin }) {
                 {Math.ceil(distance)} <T text={"m from the pin ·"} />{" "}
                 {distance <= item.radius_m
                   ? "Within range"
-                  : "Outside the allowed radius"}
+                  : "Outside the cleanup radius. Check the case pin and retry from the original site."}
               </p>
             )}
             <p role="status">
@@ -193,6 +206,9 @@ export default function Cleanup({ item }: { item: CasePin }) {
                 }
               />
             </label>
+            {!point && (
+              <p>Check your location at the site to enable submission.</p>
+            )}
             <button disabled={busy || distance > item.radius_m}>
               <T text={busy ? "Uploading…" : "Send proof for review"} />
             </button>

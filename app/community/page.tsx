@@ -1,5 +1,6 @@
 import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata("/community");
+import Link from "next/link";
 import Navbar from "../components/Navbar";
 import CommunityWall from "./CommunityWall";
 
@@ -9,11 +10,11 @@ export default function Community() {
       <Navbar />
       <section className="pilot max-w-5xl">
         <p className="eyebrow">Greater Mumbai · Community</p>
-        <h1>Cleanups we verified together</h1>
+        <h1>Help clean up Mumbai</h1>
         <p>
-          Thank you to everyone who reported waste, cleared a site or sent a
-          photo to confirm the result. Each case counts once. Contributors stay
-          anonymous.
+          <Link href="#help">Find a case</Link> ·{" "}
+          <Link href="#gallery">See cleanups</Link> ·{" "}
+          <Link href="#wards">Compare wards</Link>
         </p>
         <CommunityWall />
       </section>

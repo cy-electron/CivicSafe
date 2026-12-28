@@ -15,16 +15,51 @@ type Report = {
 };
 export default function Tracker({ receiptCode }: { receiptCode?: string }) {
   const t = useLanguage();
+  const [found, list] = useState<
+    {
+      id: string;
+      area: string;
+      category: string;
+      status: string;
+      updated_at: string;
+    }[]
+  >([]);
+  const [code, fill] = useState("");
   const [result, set] = useState<Report | null>(null),
     [error, notice] = useState(""),
     [busy, wait] = useState(false);
   async function lookup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     set(null);
+    list([]);
     notice("");
     wait(true);
     const receipt = String(new FormData(e.currentTarget).get("receipt")).trim();
     try {
+      const publicCode = receipt.replace(/^cs[ -]?(?=[a-f0-9]{8}$)/i, "CS-");
+      if (/^CS/i.test(publicCode)) {
+        if (!/^CS-[0-9a-f]{8}$/i.test(publicCode))
+          return notice("Enter the full case ID, for example CS-1234ABCD.");
+        const response = await fetch("/api/report/stats", {
+          cache: "no-store",
+        });
+        if (!response.ok) throw Error();
+        const cases = (await response.json()).incidents.filter(
+          (c: { id: string }) => shortId(c.id) === publicCode.toUpperCase(),
+        );
+        if (!cases.length)
+          notice("No public case found. Check the code or browse cases.");
+        list(cases);
+        return;
+      }
+      if (
+        !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+          receipt,
+        )
+      )
+        return notice(
+          "That doesn’t look like a receipt. Paste the full private code, open the saved file or enter a CS- case ID.",
+        );
       const r = await fetch("/api/report/case", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -52,22 +87,62 @@ export default function Tracker({ receiptCode }: { receiptCode?: string }) {
           {receiptCode ? (
             <input type="hidden" value={receiptCode} name="receipt" />
           ) : (
-            <label>
-              <T text={"Private receipt"} />
-              <input
-                required
-                autoComplete="off"
-                placeholder={t("Paste your receipt here")}
-                name="receipt"
-                spellCheck={false}
-                autoCapitalize="none"
-                disabled={busy}
-                onChange={() => {
-                  set(null);
-                  notice("");
-                }}
-              />
-            </label>
+            <>
+              <label>
+                <T text={"Private receipt or public case ID"} />
+                <input
+                  required
+                  autoComplete="off"
+                  placeholder={t("Receipt or CS-1234ABCD")}
+                  name="receipt"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  disabled={busy}
+                  value={code}
+                  onChange={(e) => {
+                    fill(e.target.value);
+                    set(null);
+                    list([]);
+                    notice("");
+                  }}
+                />
+              </label>
+              <details className="receiptImport">
+                <summary>Open a saved receipt file</summary>
+                <p>
+                  The file is read here on your device. Only the receipt code is
+                  used to check status.
+                </p>
+                <input
+                  aria-label="Saved receipt file"
+                  type="file"
+                  accept=".txt,text/plain"
+                  disabled={busy}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    e.target.value = "";
+                    set(null);
+                    list([]);
+                    fill("");
+                    try {
+                      const match =
+                        f.size <= 2048 &&
+                        (await f.text()).match(
+                          /^CivicSafe private receipt\r?\n([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})(?:\r?\n|$)/i,
+                        );
+                      if (!match) throw Error();
+                      fill(match[1]);
+                      notice("Receipt loaded. Select Check status.");
+                    } catch {
+                      notice(
+                        "Choose the text file downloaded after submitting your report.",
+                      );
+                    }
+                  }}
+                />
+              </details>
+            </>
           )}
           <button disabled={busy}>
             <T text={busy ? "Checking…" : "Check status"} />
@@ -77,6 +152,17 @@ export default function Tracker({ receiptCode }: { receiptCode?: string }) {
           </p>
         </form>
       </article>
+      {found.map((item) => (
+        <Link className="peopleRow" key={item.id} href={"/cases/" + item.id}>
+          <span>
+            {item.category} · {item.area}
+            <small>
+              {item.status} · Updated {date(item.updated_at)}
+            </small>
+          </span>
+          View {shortId(item.id)} →
+        </Link>
+      ))}
       {result && (
         <article
           className="history"

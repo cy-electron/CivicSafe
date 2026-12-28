@@ -26,22 +26,6 @@ export async function GET(req: Request) {
           })
         : fail("Missing evidence.", 404);
     }
-    const reports = await rows(
-      "select id,area,category,latitude,longitude,description,created_at,owner_id,source from pilot_reports where not rejected and incident_id is null order by created_at",
-    );
-    const incidents = await rows(
-      "select i.*, (select json_agg(json_build_object('id',r.id,'latitude',latitude,'longitude',longitude,'description',description)) from pilot_reports r where r.incident_id=i.id) as pilot_reports from pilot_incidents i order by updated_at desc",
-    );
-    const messages = await rows(
-      "select * from pilot_messages where handled_at is null order by created_at",
-    );
-    const events = await rows(
-      "select action,note,created_at,incident_id from pilot_events order by id desc limit 100",
-    );
-    const proofs = await rows(
-      "select id,incident_id,distance_m,consent from pilot_proofs where decision='pending'",
-    );
-    return reply({ staff, reports, incidents, messages, events, proofs });
   }
   if (id) {
     if (!uuid.test(id)) return fail("Invalid report.", 400);
@@ -54,47 +38,26 @@ export async function GET(req: Request) {
     const signed = await evidence.createSignedUrl(data.media, 90);
     return signed.data ? reply({ url: signed.data.signedUrl }) : fail();
   }
-  const [reports, incidents] = await Promise.all([
-    db
-      .from("pilot_reports")
-      .select(
-        "id,area,category,latitude,longitude,description,created_at,owner_id,source",
-      )
-      .eq("rejected", false)
-      .is("incident_id", null)
-      .order("created_at")
-      .limit(100),
-    db
-      .from("pilot_incidents")
-      .select(
-        "id,area,category,status,authority,updated_at,latitude,longitude,radius_m,sample,pilot_reports(id,latitude,longitude,description)",
-      )
-      .order("updated_at", { ascending: false })
-      .limit(100),
-  ]);
-  if (reports.error || incidents.error) return fail();
-  const [messages, events] = await Promise.all([
-    db.from("pilot_messages").select("*").is("handled_at", null),
-    db
-      .from("pilot_events")
-      .select("action,note,created_at,incident_id")
-      .order("id", { ascending: false })
-      .limit(100),
-  ]);
-  return reply({
-    staff,
-    proofs:
-      (
-        await db
-          .from("pilot_proofs")
-          .select("id,incident_id,distance_m,consent")
-          .eq("decision", "pending")
-      ).data ?? [],
-    reports: reports.data,
-    incidents: incidents.data,
-    messages: messages.data ?? [],
-    events: events.data ?? [],
+  const instagram = {
+    webhook: !!(process.env.META_VERIFY_TOKEN && process.env.META_APP_SECRET),
+    account: !!process.env.IG_ACCOUNT_ID,
+    media: !!(
+      process.env.IG_ACCESS_TOKEN &&
+      /^v\d+\.\d+$/.test(process.env.META_GRAPH_VERSION || "")
+    ),
+  };
+  if (local) {
+    const [result] = await rows("select pilot_community_desk($1) as desk", [
+      staff,
+    ]);
+    return reply({ ...(result.desk as object), instagram });
+  }
+  const { data, error } = await db.rpc("pilot_community_desk", {
+    reviewer_id: staff,
   });
+  return error || !data
+    ? fail("Review desk unavailable. Check the participation migration.")
+    : reply({ ...data, instagram });
 }
 export async function POST(req: Request) {
   const staff = await reviewer(req);
@@ -104,6 +67,98 @@ export async function POST(req: Request) {
   const form = await req.json().catch(() => null);
   if (!form || !uuid.test(form.target) || typeof form.operation !== "string")
     return fail("Invalid decision.", 400);
+  if (form.operation === "Release plan") {
+    const args = {
+      reviewer_id: staff,
+      plan_id: form.target,
+      reason: String(form.reason ?? "").trim(),
+    };
+    try {
+      if (local)
+        await rows("select pilot_release_plan($1,$2,$3)", Object.values(args));
+      else if ((await db.rpc("pilot_release_plan", args)).error) throw Error();
+      return reply({ success: true });
+    } catch {
+      return fail("Check your reason and refresh the plan list.", 409);
+    }
+  }
+  if (form.operation === "Forwarded")
+    return fail("Choose a directory office to record the handoff.", 400);
+  if (
+    [
+      "Office added",
+      "Office updated",
+      "Office archived",
+      "Office restored",
+      "Handoff",
+      "Reminder",
+      "Escalation",
+      "Private note",
+    ].includes(form.operation)
+  ) {
+    const { operation, target, ...payload } = form;
+    const args = {
+      reviewer_id: staff,
+      target_id: target,
+      command: operation,
+      payload,
+    };
+    if (
+      ["Handoff", "Reminder", "Escalation"].includes(operation) &&
+      payload.completed !== true
+    )
+      return fail("Confirm the completed contact.", 400);
+    if (
+      Object.values(payload).some(
+        (v) => !["string", "boolean", "number"].includes(typeof v),
+      )
+    )
+      return fail("Invalid field.", 400);
+    try {
+      if (local)
+        await rows("select pilot_investigate($1,$2,$3,$4::jsonb)", [
+          staff,
+          target,
+          operation,
+          JSON.stringify(payload),
+        ]);
+      else if ((await db.rpc("pilot_investigate", args)).error) throw Error();
+      return reply({ success: true });
+    } catch {
+      return fail(
+        "Change not saved. Check the office, deadline and latest case status, then refresh.",
+        409,
+      );
+    }
+  }
+  if (form.operation === "Assign") {
+    if (
+      !["Urgent", "High", "Normal"].includes(form.priority) ||
+      !Number.isSafeInteger(form.revision) ||
+      form.revision < 0 ||
+      (form.owner !== null &&
+        (typeof form.owner !== "string" || !uuid.test(form.owner)))
+    )
+      return fail("Invalid assignment.", 400);
+    const args = {
+      reviewer_id: staff,
+      case_id: form.target,
+      assignee: form.owner,
+      level_name: form.priority,
+      revision: form.revision,
+    };
+    try {
+      if (local)
+        await rows("select pilot_assign($1,$2,$3,$4,$5)", Object.values(args));
+      else if ((await db.rpc("pilot_assign", args)).error) throw Error();
+      return reply({ success: true });
+    } catch {
+      return fail(
+        "Assignment unavailable. Refresh and check the current owner.",
+        409,
+      );
+    }
+  }
   if (form.operation === "Confirmed resolved")
     return fail("A reviewed, location-matched photo is required.", 409);
   if (form.operation === "Review proof") {

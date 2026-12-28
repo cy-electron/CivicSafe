@@ -71,7 +71,23 @@ export default function Register() {
     [scope, view] = useState("All");
   const [repeatOnly, flag] = useState(false);
   const [heat, toggleHeat] = useState(false);
-  const [mode, show] = useState("Analysis");
+  const [mode, show] = useState("List");
+  useEffect(() => {
+    const jump = () => {
+      if (location.hash === "#analysis" || location.hash === "#monthly")
+        show("Analysis");
+    };
+    jump();
+    window.addEventListener("hashchange", jump);
+    return () => window.removeEventListener("hashchange", jump);
+  }, []);
+  useEffect(() => {
+    if (mode === "Analysis" && data) {
+      const id = location.hash.slice(1);
+      if (id === "analysis" || id === "monthly")
+        document.getElementById(id)?.scrollIntoView();
+    }
+  }, [mode, data]);
   const [near, locate] = useState<[number, number] | null>(null);
   const [gps, gpsMessage] = useState("");
   const locating = gps === "Finding location…";
@@ -116,16 +132,23 @@ export default function Register() {
     (i) => scope === "All" || (scope === "Demo") === i.sample,
   );
   const repeatIds = repeatOnly ? repeats(all) : null;
+  const term = search.trim().replace(/^cs[ -]?(?=[a-f0-9]{8}$)/i, "CS-");
   const filtered = all.filter(
     (i) =>
       (!near || distance(i) <= 2000) &&
       (!status || i.status === status) &&
       (!group || i.category === group) &&
-      (!/^Ward [A-Z](\/[A-Z])?$/.test(search) || i.area.endsWith(search)) &&
-      [i.id, shortId(i.id), i.area, i.category, i.authority]
-        .join(" ")
+      (!/^Ward [A-Z](\/[A-Z])?$/i.test(term) ||
+        i.area.toLowerCase().endsWith(term.toLowerCase())) &&
+      term
         .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+        .split(/\s+/)
+        .every((word) =>
+          [i.id, shortId(i.id), i.area, i.category, i.status, i.authority]
+            .join(" ")
+            .toLowerCase()
+            .includes(word),
+        ),
   );
   filtered.sort((a, b) =>
     near
@@ -139,99 +162,80 @@ export default function Register() {
           <T text={"Refresh failed. Showing the last loaded results."} />
         </p>
       )}
-      <div className="monthlyJump rowTitle">
-        <Link href="/community">Community cleanups →</Link>
-        <a
-          href="#monthly"
-          onClick={(e) => {
-            e.preventDefault();
-            show("Analysis");
-            requestAnimationFrame(() =>
-              document.getElementById("monthly")?.scrollIntoView(),
-            );
-          }}
-        >
-          Monthly ward scorecards & downloads ↓
-        </a>
-      </div>
-      <Outcomes
-        rows={filtered}
-        select={(v) => {
-          setSearch(v);
-          show("List");
-          document.getElementById("results")?.scrollIntoView();
-        }}
-      />
-      <article>
-        <h2>
-          <T text={"Explore the data"} />
-        </h2>
-        {data.incidents.some((i) => i.sample) && (
-          <p className="sampleNote">
-            <T
-              text={
-                "Local examples are labelled Demo. Their pins are fictional. Choose “Submitted only” to exclude them."
-              }
-            />
-          </p>
-        )}
+      <article className="explorer">
         <div className="filters">
           <label>
             <T text={"Area or case"} />
             <input
               type="search"
-              placeholder={t("Search by ward or ID")}
+              placeholder={t("Area, ward, category or CS- ID")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
-          <label>
-            <T text={"Category"} />
-            <select value={group} onChange={(e) => choose(e.target.value)}>
-              <option value="">
-                <T text={"All categories"} />
-              </option>
-              {Array.from(new Set(data.incidents.map((i) => i.category))).map(
-                (s) => (
-                  <option key={s} value={s}>
-                    <T text={s} />
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-          <label>
-            <T text={"Status"} />
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">
-                <T text={"All statuses"} />
-              </option>
-              {Array.from(new Set(data.incidents.map((i) => i.status))).map(
-                (s) => (
-                  <option key={s} value={s}>
-                    <T text={s} />
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-          {data.incidents.some((i) => i.sample) && (
+        </div>
+        <details className="advanced">
+          <summary>
+            Filters
+            {status || group || scope !== "All"
+              ? " · " +
+                [status, group, scope === "All" ? "" : scope]
+                  .filter(Boolean)
+                  .join(" · ")
+              : ""}
+          </summary>
+          <div className="filters">
             <label>
-              <T text={"Source"} />
-              <select value={scope} onChange={(e) => view(e.target.value)}>
-                <option value="All">
-                  <T text={"All"} />
+              <T text={"Category"} />
+              <select value={group} onChange={(e) => choose(e.target.value)}>
+                <option value="">
+                  <T text={"All categories"} />
                 </option>
-                <option value="Submitted only">
-                  <T text={"Submitted only"} />
-                </option>
-                <option value="Demo">
-                  <T text={"Demo"} />
-                </option>
+                {Array.from(new Set(data.incidents.map((i) => i.category))).map(
+                  (s) => (
+                    <option key={s} value={s}>
+                      <T text={s} />
+                    </option>
+                  ),
+                )}
               </select>
             </label>
-          )}
-        </div>
+            <label>
+              <T text={"Status"} />
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="">
+                  <T text={"All statuses"} />
+                </option>
+                {Array.from(new Set(data.incidents.map((i) => i.status))).map(
+                  (s) => (
+                    <option key={s} value={s}>
+                      <T text={s} />
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+            {data.incidents.some((i) => i.sample) && (
+              <label>
+                <T text={"Source"} />
+                <select value={scope} onChange={(e) => view(e.target.value)}>
+                  <option value="All">
+                    <T text={"All"} />
+                  </option>
+                  <option value="Submitted only">
+                    <T text={"Submitted only"} />
+                  </option>
+                  <option value="Demo">
+                    <T text={"Demo"} />
+                  </option>
+                </select>
+              </label>
+            )}
+          </div>
+        </details>
         <div className="tools">
           <button
             type="button"
@@ -266,19 +270,44 @@ export default function Register() {
             <T text={gps} />
           </p>
         )}
+        {data.incidents.some((i) => i.sample) && (
+          <small>
+            Demo pins are fictional. Select Submitted only in Filters to hide
+            them.
+          </small>
+        )}
         <div className="rowTitle" id="results">
           <p aria-live="polite">
-            {filtered.length} <T text={"matching cases ·"} />{" "}
+            {mode === "Map" && repeatIds
+              ? filtered.filter((c) => repeatIds.has(c.id)).length
+              : mode === "Map" && heat
+                ? filtered.filter((c) => c.status !== "Confirmed resolved")
+                    .length
+                : filtered.length}{" "}
+            <T text={mode === "Map" ? "cases on map ·" : "matching cases ·"} />{" "}
             <T text={near ? "Nearest first" : "Recently updated"} />
           </p>
           <div className="modes">
-            {["Analysis", "Map", "List"].map((v) => (
+            {["List", "Map", "Analysis"].map((v) => (
               <button key={v} aria-pressed={mode === v} onClick={() => show(v)}>
                 <T text={v} />
               </button>
             ))}
           </div>
         </div>
+        {mode === "Analysis" && (
+          <div id="analysis">
+            <a href="#monthly">Monthly ward scorecards & downloads ↓</a>{" "}
+            <Outcomes
+              rows={filtered}
+              select={(v) => {
+                setSearch(v);
+                show("List");
+                document.getElementById("results")?.scrollIntoView();
+              }}
+            />
+          </div>
+        )}
         {mode === "Map" && (
           <>
             {" "}
@@ -396,7 +425,7 @@ export default function Register() {
                   {i.area} {near && " · " + Math.round(distance(i)) + " m away"}{" "}
                   <T text={"· Updated"} /> {date(i.updated_at)}
                 </p>
-                <Link href={"/cases/" + i.id}>
+                <Link className="openRegisterCase" href={"/cases/" + i.id}>
                   <T text={i.sample ? "Demo · " : ""} />
                   {shortId(i.id)} <T text={"· Open case →"} />
                 </Link>
@@ -405,7 +434,7 @@ export default function Register() {
                     <T text={"History & handoff"} />
                   </summary>
                   <p>
-                    <T text={"Incident ID ·"} /> {i.id}
+                    <T text={"Public case ID ·"} /> {shortId(i.id)}
                   </p>
                   <p>
                     <T text={"Verified"} /> {date(i.created_at)}{" "}
@@ -469,7 +498,7 @@ export default function Register() {
           <p>
             <T
               text={
-                "Top totals follow your filters. Response times include all sources. Multiple reports of the same issue count once. Resolution rate is the share currently confirmed resolved."
+                "Cleanup totals follow your filters. Monthly reports use separate month and ward filters. Response times include all sources. Multiple reports of the same issue count once. Resolution rate is the share currently confirmed resolved."
               }
             />
           </p>

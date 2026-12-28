@@ -1,0 +1,466 @@
+/* Resident tools */
+.citizenStart {
+  margin-top: 30px;
+}
+.citizenGallery,
+.reportSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.citizenSearch,
+.peopleRow,
+.citizenFlex,
+.caseActions,
+.helpLinks,
+.planBox strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.peopleRow:hover {
+  border-color: #73a1f4;
+  background: #f8fbff;
+}
+.peopleRow strong {
+  flex-shrink: 0;
+}
+.peopleRow span {
+  flex: 1;
+  min-width: 0;
+}
+.peopleRow small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.citizenSearch {
+  background: #e5efff;
+  border: 1px solid #d4e3fa;
+  border-radius: 17px;
+  padding: 24px 26px;
+  margin-top: 20px;
+}
+.citizenSearch h2 {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+}
+.citizenSearch p {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.citizenSearch label {
+  width: min(48%, 480px);
+  display: flex;
+  align-items: center;
+  background: white;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid #bdcfe9;
+  border-radius: 12px;
+  color: var(--blue);
+}
+.citizenSearch input {
+  padding: 14px 0;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+.quickResults {
+  padding: 12px 18px;
+  background: white;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.quickResults a,
+.helpLinks a {
+  color: var(--blue);
+  font-weight: 600;
+}
+.pilot a.peopleRow,
+.peopleRow {
+  padding: 16px 4px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 16px;
+}
+.peopleRow strong {
+  font-size: 14px;
+  color: #134ec4;
+  max-width: 43%;
+  text-align: right;
+}
+.pilot .citizenFlex p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.pilot .participate h2 {
+  margin-bottom: 16px;
+}
+.pilot .participate button[aria-pressed="true"] {
+  background: #087362;
+}
+.planBox,
+.nearby,
+.volunteer,
+.demoHint {
+  margin: 14px 0;
+  border: 1px solid #cceae4;
+  background: #eefaf7;
+  padding: 18px;
+  border-radius: 13px;
+}
+.planBox strong {
+  justify-content: flex-start;
+}
+.volunteer summary,
+.savedCases summary {
+  cursor: pointer;
+  color: #105a59;
+  font-weight: 700;
+}
+.volunteer summary svg {
+  display: inline;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.volunteer form {
+  margin-top: 16px;
+}
+.volunteer label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.caseActions,
+.helpLinks {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.helpLinks {
+  margin-top: 17px;
+  font-size: 15px;
+}
+.pilot .demoHint {
+  background: #fff5db;
+  border-color: #f4ddac;
+  color: #785116;
+}
+.pilot .citizenGallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pilot .citizenGallery article {
+  margin: 0;
+  padding: 16px;
+}
+.citizenGallery h3 {
+  font-weight: 700;
+}
+.citizenGallery .comparePhoto {
+  height: auto;
+  aspect-ratio: 1.6;
+}
+.citizenGallery a {
+  display: inline-block;
+  margin-top: 12px;
+}
+.wardRate {
+  display: grid;
+  grid-template-columns: 130px 1fr 54px 180px;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.wardRate > div {
+  background: #e8eff9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.wardRate span {
+  display: block;
+  background: #099077;
+  height: 11px;
+  border-radius: 10px;
+}
+.wardRate small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.reportSteps {
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
+  padding: 8px 0;
+}
+.reportSteps span {
+  background: #e3ecfc;
+  color: #264779;
+  padding: 10px 4px;
+  text-align: center;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.reportSteps span[data-ok="true"] {
+  background: #d6f6ec;
+  color: #045d4d;
+}
+.pilot .saveReceipt {
+  display: inline-block;
+  margin: 10px;
+}
+#help,
+#gallery,
+#wards,
+#proof {
+  scroll-margin-top: 15px;
+}
+@media (max-width: 1030px) {
+}
+@media (max-width: 790px) {
+  .pilot .citizenGallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .citizenSearch,
+  .citizenFlex {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 17px;
+  }
+  .citizenFlex {
+    padding: 0;
+  }
+  .citizenSearch label {
+    width: 100%;
+  }
+  .wardRate {
+    grid-template-columns: auto minmax(36px, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .wardRate small {
+    grid-column: 1/-1;
+  }
+  .peopleRow,
+  .pilot a.peopleRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .peopleRow strong {
+    max-width: none;
+    text-align: left;
+  }
+  .reportSteps span {
+    font-size: 12px;
+  }
+  .reportSteps {
+    gap: 4px;
+  }
+  .caseActions {
+    gap: 4px;
+  }
+  .volunteer,
+  .nearby {
+    padding: 12px;
+  }
+  .pilot .helpLinks {
+    gap: 10px;
+  }
+  .citizenStart {
+    margin-top: 18px;
+  }
+}
+
+.lead a.helpJump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: #99f4dc;
+  font-weight: 650;
+  margin: 0 0 14px;
+}
+.lead a.helpJump:hover {
+  text-decoration: underline;
+}
+.receiptImport summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+  margin: 14px 0;
+}
+.wallListTitle {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 28px 0 10px;
+}
+.reportFlow :is(input, select, textarea) {
+  scroll-margin: 85px;
+}
+
+.pilot .caseActions a,
+.pilot .openRegisterCase {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: #e9f1ff;
+  border-radius: 10px;
+  padding: 9px 13px;
+  text-decoration: none;
+  font-size: 15px;
+}
+.pilot .caseActions a:first-child,
+.pilot .caseActions a:last-child:hover {
+  background: #194fd1;
+  color: white;
+}
+.pilot .caseActions {
+  gap: 8px;
+}
+.pilot .caseMeaning {
+  border-left: 3px solid #00826c;
+  padding-left: 13px;
+  color: var(--ink);
+}
+.pilot .workFilters,
+.officerFilters,
+.officerStats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.officerStats,
+.officerFilters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pilot .officerStats a {
+  color: #103864;
+  font-size: 14px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #cddbf1;
+  padding: 14px;
+  text-decoration: none;
+}
+.officerStats b {
+  display: block;
+  color: var(--blue);
+  font-size: 29px;
+}
+.officerStats a:hover {
+  background: #e1f0ff;
+}
+.pilot .explorer > .filters {
+  display: block;
+}
+.pilot .advanced {
+  margin: 5px 0;
+  padding: 0;
+  border: 0;
+}
+.pilot .advanced summary,
+.pilot summary {
+  cursor: pointer;
+  padding-block: 9px;
+  color: #1748bb;
+  font-weight: 600;
+}
+.pilot .volunteer summary {
+  color: #096657;
+}
+.pilot .explorer .tools {
+  margin: 4px 0;
+}
+.pilot .explorer .rowTitle {
+  margin-block: 10px;
+}
+.pilot .explorer #analysis {
+  padding: 14px 0;
+}
+#monthly,
+#results,
+#history,
+#analysis,
+#location,
+#thanks {
+  scroll-margin: 15px;
+}
+.pilot .sendReport:not(.leaflet-control button) {
+  width: 100%;
+  margin-right: 0;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #ec970b;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .pilot .workFilters,
+  .officerFilters {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .pilot .workFilters label,
+  .officerFilters label,
+  .pilot .explorer label {
+    margin: 5px 0;
+  }
+  .pilot .officerStats {
+    gap: 5px;
+  }
+  .pilot .officerStats a {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .pilot .explorer {
+    padding: 15px;
+  }
+  .pilot .explorer #results {
+    display: block;
+  }
+  .pilot .explorer #results p {
+    margin: 4px 0;
+  }
+  .pilot .explorer #results .modes {
+    display: flex;
+    gap: 4px;
+  }
+  .pilot .explorer #results .modes button:not(.leaflet-control button) {
+    margin: 0;
+    flex: 1;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  .pilot .explorer :is(input, select),
+  .pilot .outcomes select {
+    font-size: 16px;
+  }
+  .pilot .caseActions a {
+    font-size: 14px;
+  }
+  .pilot .caseActions {
+    gap: 6px;
+  }
+  .pilot .workFilters label {
+    font-size: 15px;
+  }
+  .pilot .helpLinks a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

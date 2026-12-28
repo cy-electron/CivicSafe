@@ -6,7 +6,7 @@ The application is configured for the existing Mumbai Supabase project. All thre
 
 ## 1. Update the existing service
 
-Use the existing civicsafe-india web service at https://civicsafe-kcix.onrender.com. There is one Next.js server for both the frontend and the API. No new Render service, paid satellite subscription or migration is required for this release.
+Use the existing civicsafe-india web service at https://civicsafe-kcix.onrender.com. There is one Next.js server for both the frontend and the API. Before deploying the sprint updates, follow [the migration checklist](../OPERATIONS.md). Check for existing tables first, then apply only missing migrations 004, 005 and 006 in order. Run `npm run check:db` before deployment.
 
 In Render Settings, check the linked repository and branch. For a controlled release, set Auto-Deploy to Off before pushing. Keep the working deployment available. Note its commit for rollback. Check the environment in section 2 before deploying.
 
@@ -22,7 +22,7 @@ git status --short
 git fetch origin
 git status -sb
 # Stop if behind or diverged. Review changes before proceeding.
-git add -- .gitignore app docs lib scripts tests proxy.ts next.config.ts package.json package-lock.json
+git add -- .gitignore app docs lib scripts tests supabase/migrations OPERATIONS.md USABILITY.md proxy.ts next.config.ts package.json package-lock.json
 git diff --cached --stat
 git diff --cached --check
 git ls-files '.env*' '.civicsafe*'
@@ -56,7 +56,7 @@ Use [Render's Next.js web service setup](https://render.com/docs/deploy-nextjs-a
 | SUPABASE_SERVICE_ROLE_KEY | Server-only secret. Replace it if historical logs exposed the old key. |
 | PILOT_INTAKE | closed initially |
 
-Leave CIVIC_LOCAL, CIVIC_KEY, CIVIC_SAMPLES, CIVIC_OFFICER_KEY, CIVIC_TEST_WARDS and CIVIC_DATA unset. CIVIC_OFFICERS is optional and defaults to no municipal accounts. Only the two listed NEXT_PUBLIC variables may be exposed to browsers. Rebuild if either public variable changes.
+Leave CIVIC_LOCAL, CIVIC_PRACTICE, CIVIC_KEY, CIVIC_SAMPLES, CIVIC_OFFICER_KEY, CIVIC_TEST_WARDS and CIVIC_DATA unset. CIVIC_OFFICERS is optional and defaults to no municipal accounts. Only the two listed NEXT_PUBLIC variables may be exposed to browsers. Rebuild if either public variable changes.
 
 7. Use Save only for variable changes if offered, then Manual Deploy → Deploy latest commit. If saving already started a build of the right commit, wait for it. Verify the commit in Events and wait for Live. BASE means the HTTPS origin in SITE_URL.
 8. Run this read-only check from the repository after deployment.

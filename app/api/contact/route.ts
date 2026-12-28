@@ -17,6 +17,11 @@ export async function POST(request: Request) {
     body.length > 1500
   )
     return fail("Write 10–1500 characters.", 400);
+  if (/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(body))
+    return fail(
+      "Remove the private code and use the public CS- case ID instead.",
+      400,
+    );
   return once(
     "message|" + topic + "|" + body.toLowerCase().replace(/\s+/g, " "),
     async () => {

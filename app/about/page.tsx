@@ -71,6 +71,23 @@ export default function About() {
             <T text={"Find a case →"} />
           </Link>
         </article>
+        <article>
+          <h2>Support and volunteer privacy</h2>
+          <p>
+            Reporting requires no account. A first-party cookie lets this
+            browser manage support and cleanup plans. Counts reflect browsers.
+            Planning a cleanup requires an alias or group name. Reviewers see it
+            on active plans. The public sees the planned day and no volunteer
+            names.
+          </p>
+          <p>
+            Use a private browser. Under{" "}
+            <Link href="/dashboard">Track report</Link>, choose Manage my data
+            to remove your volunteer profile, support and active plan. Clearing
+            cookies loses access. Save report receipts separately and keep them
+            private.
+          </p>
+        </article>
         <article id="privacy">
           <h2>
             <T text={"Privacy and corrections"} />

@@ -8,7 +8,7 @@ export default async function Page({
   return (
     <main>
       <Navbar />
-      <CaseDetail id={(await params).id} />
+      <CaseDetail enabled={process.env.PILOT_INTAKE==="open"} id={(await params).id} />
     </main>
   );
 }
