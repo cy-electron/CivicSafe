@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Practice complaint · CivicSafe</title
+  ><link rel="stylesheet" href="helper.css" />
+  <body class="mock">
+    <small>LOCAL PRACTICE · NO GOVERNMENT CONNECTION</small>
+    <h1 id="agency">Practice complaint</h1>
+    <p id="message" role="status">Loading your reserved case…</p>
+    <section>
+      <label
+        >Complaint description<textarea
+          aria-label="Complaint description"
+          rows="6"
+          required
+        ></textarea>
+      </label>
+      <label>Ward<input required name="ward" /></label
+      ><label>Latitude<input required name="latitude" /></label
+      ><label>Longitude<input required name="longitude" /></label>
+      <label>Complaint category<input required name="category" /></label>
+      <label>Optional comments<input name="comments" /></label>
+      <button disabled id="send">Return sample receipt</button>
+    </section>
+    <script type="module" src="practice.js"></script>
+  </body>
+</html>

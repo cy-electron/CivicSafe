@@ -131,7 +131,7 @@ body:has(.adminShell) footer {
   letter-spacing: -1.25px;
 }
 .ops .opsHead button:not(.leaflet-control button),
-.ops .opsContent button:not(.leaflet-control button) {
+.ops .opsContent button:not(.leaflet-control button, .apBoard button) {
   border-radius: 8px;
   margin: 4px 6px 4px 0;
   font-size: 13px;
@@ -775,7 +775,37 @@ body:has(.adminShell) .ribbon {
   .ops .opsContent :is(input, textarea, select) {
     font-size: 16px;
   }
-  .ops .opsContent button:not(.leaflet-control button) {
+  .ops .opsContent button:not(.leaflet-control button, .apBoard button) {
     min-height: 44px;
   }
 }
+
+.ops .portalGuide {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #b5d9e7;
+  background: #f0f9fc;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ops .portalGuide :is(p, summary, h3, textarea) {margin: 8px 0;}
+.ops .portalGuide summary {cursor:pointer;font-weight:700}
+.ops .portalGuide textarea {width:100%;font-size:16px;background:white;line-height:1.45}
+.ops .portalGuide a {display:inline-block;padding:10px 0;color:#164cba;text-decoration:underline;font-weight:700}
+.ops .veil .desk {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ops .veil {grid-template-columns:minmax(0,1fr)}
+
+.ops .forward{max-width:900px;overflow-wrap:anywhere}
+.ops .forward p,.ops .forward label,.ops .forward details{margin:12px 0}
+.ops .forward label:not(.check){display:grid;gap:6px;min-width:0;font-weight:600}
+.ops .forward :is(select,textarea,input:not([type=checkbox])){display:block;max-width:100%;width:100%;border:1px solid #c6d4e4;border-radius:9px;background:white;padding:10px;font-size:16px;min-width:0}
+.ops .forward .routeAlert{padding:12px;background:#fff4d9;color:#704213;border-radius:10px}
+.ops .forward summary,.ops .forward h3{font-weight:700;color:#174780;margin:16px 0 8px}
+.ops .forward summary{cursor:pointer}
+.ops .forward a{text-decoration:underline;color:#124eae}
+.ops .forward .opsRow{flex-wrap:wrap}
+.ops .forward form{margin-top:18px;border-top:1px solid #dae5f1}
+.ops .forward .check{display:flex;align-items:flex-start;gap:10px}
+.ops .forward input[type=checkbox]{width:19px;height:19px;flex:none}
+.ops .forward [role=alert]{color:#a21427}

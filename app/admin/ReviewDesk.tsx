@@ -20,6 +20,7 @@ type Entry = {
   longitude: number;
 };
 export type Queue = Records & {
+  dispatches: import("@/lib/portals").Dispatch[];
   plans: {
     id: string;
     incident_id: string;
@@ -202,6 +203,10 @@ export default function Admin({
     operation: string;
   } | null>(null);
   function act(target: string, operation: string, related?: string) {
+    if (operation === "Contact offline") {
+      choose({ target, operation: "Forwarded" });
+      return;
+    }
     if (operation === "Approve" && queue) {
       const report = queue.reports.find((r) => r.id === target);
       if (
@@ -234,14 +239,7 @@ export default function Admin({
     if (!decision) return;
     const form = new FormData(event.currentTarget);
     const office = String(form.get("office") ?? "").trim();
-    const detail = [
-      form.get("channel"),
-      form.get("reference"),
-      form.get("detail"),
-    ]
-      .filter(Boolean)
-      .join(" · ")
-      .trim();
+    const detail = String(form.get("detail") || "").trim();
     run(async () => {
       const contact = ["Forwarded", "Reminder", "Escalation"].includes(
         decision.operation,
@@ -398,6 +396,7 @@ export default function Admin({
           ) : (
             <>
               <Workspace
+                token={token}
                 queue={queue}
                 act={act}
                 save={(data, done) =>
@@ -681,11 +680,21 @@ export default function Admin({
 
                     {transitions[i.status]
                       ?.filter((a) => a !== "Confirmed resolved")
-                      .map((a) => (
-                        <button key={a} onClick={() => act(i.id, a)}>
-                          Record {a}
-                        </button>
-                      ))}
+                      .map((a) =>
+                        a === "Forwarded" ? (
+                          <a
+                            key={a}
+                            className="primary"
+                            href={"#authorities/" + i.id}
+                          >
+                            File with authority
+                          </a>
+                        ) : (
+                          <button key={a} onClick={() => act(i.id, a)}>
+                            Record {a}
+                          </button>
+                        ),
+                      )}
                   </article>
                 )}
               >
@@ -700,11 +709,16 @@ export default function Admin({
                       <p className="eyebrow">
                         Case {decision.target.slice(0, 8)}
                       </p>
-                      <h2>{decision.operation}</h2>
+                      <h2>
+                        {decision.operation === "Forwarded"
+                          ? "Record offline contact"
+                          : decision.operation}
+                      </h2>
                       {["Forwarded", "Reminder", "Escalation"].includes(
                         decision.operation,
                       ) && (
                         <ContactFields
+                          local={local}
                           q={queue}
                           i={
                             queue.incidents.find(

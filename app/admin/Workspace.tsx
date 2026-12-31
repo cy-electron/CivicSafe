@@ -22,6 +22,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { Queue } from "./ReviewDesk";
+import Forwarding, { RouteList } from "./Forwarding";
+import AuthorityDesk from "./AuthorityDesk";
 import ReviewerInsights from "./ReviewerInsights";
 import "./operations.css";
 import {
@@ -74,6 +76,7 @@ function readRoute() {
 }
 export default function Workspace({
   queue: q,
+  token,
   local,
   intake,
   actions,
@@ -90,6 +93,7 @@ export default function Workspace({
   message,
 }: {
   queue: Queue;
+  token: string;
   local: boolean;
   intake: boolean;
   actions: ReactNode;
@@ -536,7 +540,44 @@ export default function Workspace({
               })}
             </section>
           )}
-          {page === "authorities" && <Directory q={q} save={save} />}
+          {page === "authorities" && (
+            <>
+              <a className="apLaunch" href="#analytics/performance">
+                View authority performance →
+              </a>
+              <nav className="apTabs" aria-label="Authority tools">
+                <a
+                  href="#authorities"
+                  aria-current={!focus ? "page" : undefined}
+                >
+                  Directory
+                </a>
+                <a
+                  href="#authorities/queue"
+                  aria-current={focus ? "page" : undefined}
+                >
+                  Forwarding queue
+                </a>
+              </nav>
+              {focus ? (
+                <Forwarding
+                  key={focus}
+                  q={q}
+                  focus={focus}
+                  save={save}
+                  local={local}
+                  act={act}
+                  token={token}
+                  now={now}
+                />
+              ) : (
+                <>
+                  <RouteList q={q} save={save} />
+                  <Directory q={q} save={save} />
+                </>
+              )}
+            </>
+          )}
           {page === "escalations" && <Followups q={q} now={now} />}
           {page === "messages" &&
             (q.messages.length ? (
@@ -545,7 +586,27 @@ export default function Workspace({
               <section>No messages waiting.</section>
             ))}
           {page === "analytics" && (
-            <ReviewerInsights reports={reports} proofs={proofs.length} />
+            <>
+              <nav className="apTabs" aria-label="Analytics views">
+                <a
+                  href="#analytics"
+                  aria-current={focus !== "performance" ? "page" : undefined}
+                >
+                  Workload & city
+                </a>
+                <a
+                  href="#analytics/performance"
+                  aria-current={focus === "performance" ? "page" : undefined}
+                >
+                  Authority performance
+                </a>
+              </nav>
+              {focus === "performance" ? (
+                <AuthorityDesk q={q} now={now} />
+              ) : (
+                <ReviewerInsights reports={reports} proofs={proofs.length} />
+              )}
+            </>
           )}
           {page === "activity" && (
             <section>
@@ -597,7 +658,7 @@ export default function Workspace({
                       <input
                         aria-label="Search work"
                         type="search"
-                        placeholder="Search ID, area, description or reviewer"
+                        placeholder="Search case, complaint ID, area or reviewer"
                         value={filters.query || ""}
                         onChange={(e) => set("query", e.target.value)}
                       />
@@ -743,6 +804,7 @@ export default function Workspace({
                         )}
                         {page === "cases" && (
                           <Investigation
+                            local={local}
                             q={q}
                             i={i}
                             now={now}

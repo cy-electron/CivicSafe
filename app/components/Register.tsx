@@ -1,6 +1,7 @@
 "use client";
 import { T, useLanguage } from "@/app/components/Language";
 import { Outcomes, Insights } from "./Outcomes";
+import { AuthoritySummary } from "../components/AuthorityPerformance";
 import Monthly from "./Monthly";
 
 import { useEffect, useState } from "react";
@@ -298,6 +299,7 @@ export default function Register() {
         {mode === "Analysis" && (
           <div id="analysis">
             <a href="#monthly">Monthly ward scorecards & downloads ↓</a>{" "}
+            <AuthoritySummary rows={filtered} />
             <Outcomes
               rows={filtered}
               select={(v) => {

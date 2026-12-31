@@ -21,6 +21,7 @@ async function connect() {
     "202612200004_operations.sql",
     "202612200005_investigation.sql",
     "202612200006_participation.sql",
+    "202612200007_dispatch.sql",
   ];
   await pg.exec(
     "create table if not exists local_versions(name text primary key)",
@@ -286,6 +287,55 @@ async function connect() {
           "insert into pilot_journal(incident_id,actor,action,note) select id,$1,'Private note','Demo inspection. Compare the original pavement with the new photo before linking.' from pilot_incidents where sample and id='d30c0000-cafe-4000-8000-000000000001'",
           [staffId],
         );
+      }
+      // Enrich only the original fictional fixtures, once, inside the practice transaction.
+      const performanceSeed = await tx.query(
+        "insert into local_versions values ('practice-performance-v1') on conflict do nothing returning name",
+      );
+      if (performanceSeed.rows.length) {
+        for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]) {
+          const id =
+            "d30c000" + n.toString(16) + "-cafe-4000-8000-000000000001";
+          const office = [4, 5, 6, 13].includes(n)
+            ? "andheri"
+            : n % 2
+              ? "city"
+              : "supervisor";
+          await tx.query(
+            `with routed as (
+          update pilot_incidents i set authority=o.name from pilot_offices o
+          where i.id=$1 and i.sample and i.authority='Demo ward office' and o.contact=$2
+          and not exists(select 1 from pilot_journal j where j.incident_id=i.id and j.action='Handoff')
+          returning i.id,i.created_at,o.id as office_id,o.name)
+          insert into pilot_journal(incident_id,actor,office_id,office,action,note,channel,reference,created_at)
+          select r.id,$3,r.office_id,r.name,'Handoff','Practice handoff','Municipal portal',$4,
+          coalesce((select min(e.created_at) from pilot_events e where e.incident_id=r.id and action='Forwarded'),r.created_at+interval '1 hour') from routed r`,
+            [id, office + "@example.invalid", staffId, "DEMO-FILE-" + n],
+          );
+          if (n === 8) {
+            await tx.query(
+              `insert into pilot_events(incident_id,actor,action,note,created_at)
+              select incident_id,$2,'Authority reports resolved','Demo completion claim',created_at+interval '21 days' from pilot_journal where incident_id=$1 and reference='DEMO-FILE-8'`,
+              [id, staffId],
+            );
+            await tx.query(
+              `insert into pilot_events(incident_id,actor,action,note,created_at)
+            select incident_id,$2,'Forwarded','Demo initial filing',created_at from pilot_journal where incident_id=$1 and reference='DEMO-FILE-8'`,
+              [id, staffId],
+            );
+            await tx.query(
+              `insert into pilot_journal(incident_id,actor,office_id,office,action,note,channel,reference,created_at)
+            select incident_id,actor,office_id,office,'Escalation','Demo reinspection','Email','DEMO-ESC-8',created_at+interval '14 days' from pilot_journal where incident_id=$1 and reference='DEMO-FILE-8'`,
+              [id],
+            );
+          }
+          if ([2, 3, 6, 11].includes(n)) {
+            await tx.query(
+              `update pilot_events e set created_at=i.created_at+($2::int+1)*interval '1 hour' from pilot_incidents i where i.sample and i.id=$1 and e.incident_id=i.id and e.note='Illustrative case' and e.action in ('In progress','Acknowledged')`,
+              [id, n * 3],
+            );
+          }
+        }
       }
       const participation = await tx.query(
         "insert into local_versions values ('practice-community-v1') on conflict do nothing returning name",

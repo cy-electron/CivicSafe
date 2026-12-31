@@ -1,4 +1,5 @@
 "use client";
+import { Complaint, TrackTicket, url } from "./Portal";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { metres, shortId } from "@/lib/community";
@@ -269,6 +270,7 @@ export function Directory({ q, save }: { q: Queue; save: Save }) {
     <>
       <section>
         <h2>Authority directory</h2>
+
         <p>
           Only the office name is public after handoff. Verify contact details
           before use.
@@ -406,7 +408,9 @@ export function ContactFields({
   q,
   i,
   step,
+  local,
 }: {
+  local: boolean;
   q: Queue;
   i: Case;
   step: string;
@@ -425,12 +429,17 @@ export function ContactFields({
           ? 1
           : 0;
   offices.sort((a, b) => score(b) - score(a));
-  const [id, set] = useState("");
+  const [id, set] = useState(
+    offices.find((o) => o.contact === url && step === "Handoff")?.id || "",
+  );
+  const [channel, change] = useState(
+    step === "Handoff" ? "Phone" : "Municipal portal",
+  );
   const selected = offices.find((o) => o.id === id);
   return (
     <>
       <p>
-        Record only completed contact. CivicSafe sends nothing.{" "}
+        Record completed contact only.{" "}
         {step === "Handoff" && "The office name will be public."}
       </p>
       {!offices.length && (
@@ -464,20 +473,42 @@ export function ContactFields({
       <input type="hidden" name="updated" value={i.updated_at} />
       <label>
         Channel
-        <select name="channel">
-          <option>Municipal portal</option>
+        <select
+          name="channel"
+          value={channel}
+          onChange={(e) => change(e.target.value)}
+        >
+          {step !== "Handoff" && <option>Municipal portal</option>}
           <option>Email</option>
           <option>In person</option>
           <option>Phone</option>
         </select>
       </label>
+      {selected && channel === "Municipal portal" && (
+        <Complaint
+          key={id}
+          q={q}
+          i={i}
+          step={step}
+          local={local}
+          isBmc={selected.contact === url}
+        />
+      )}
       <label>
-        Official reference, if provided
-        <input name="reference" maxLength={120} />
+        {channel === "Municipal portal"
+          ? "Official complaint ID (required)"
+          : "Official reference, if provided"}
+        <input
+          key={id + channel}
+          name="reference"
+          required={channel === "Municipal portal"}
+          pattern={channel === "Municipal portal" ? ".*\\S.*" : undefined}
+          maxLength={120}
+        />
       </label>
       <label className="check">
-        <input type="checkbox" name="completed" required />I contacted this
-        office and verified the details.
+        <input type="checkbox" key={id + channel} name="completed" required />I
+        contacted this office and verified the details.
       </label>
     </>
   );
@@ -488,7 +519,9 @@ export function Investigation({
   save,
   now,
   act,
+  local,
 }: {
+  local: boolean;
   q: Queue;
   i: Case;
   save: Save;
@@ -542,6 +575,7 @@ export function Investigation({
           Cleanup radius<strong>{i.radius_m} m</strong>
         </div>
       </div>
+      <TrackTicket i={i} q={q} local={local} />
       {i.latitude != null && i.longitude != null && (
         <>
           <button onClick={() => toggle(!showMap)}>

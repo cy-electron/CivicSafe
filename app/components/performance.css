@@ -1,0 +1,237 @@
+.apSummary,
+.apBoard,
+.apTabs,
+.apLaunch {
+  margin: 18px 0;
+}
+.apSummary > summary,
+.apBoard summary,
+.apLaunch {
+  color: #164ea3;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.apLaunch {
+  display: inline-block;
+}
+.apBoard,
+.apSummary {
+  background: white;
+  color: #162f4e;
+  border: 1px solid #d9e5f0;
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.apSummary {
+  padding: 6px 14px;
+}
+.apSummary .apBoard {
+  border: 0;
+  padding: 0;
+}
+.apBoard p {
+  font-size: 14px;
+  color: #475d78;
+  margin: 10px 0;
+}
+.apTabs,
+.apHeader,
+.apStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.apTabs {
+  justify-content: flex-start;
+}
+.apTabs a,
+.apBoard button,
+.apBoard select {
+  background: #edf4ff;
+  color: #174c98;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+}
+.apTabs a[aria-current],
+.apBoard button[aria-pressed="true"] {
+  background: #133963;
+  color: white;
+}
+.apBoard button:hover,
+.apTabs a:hover {
+  border-color: #3477b7;
+}
+.apBoard :focus-visible {
+  outline: 3px solid #ed9d24;
+  outline-offset: 2px;
+}
+.apHeader small {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: #087768;
+  font-weight: 750;
+}
+.apBoard .apHeader h2 {
+  margin: 3px 0;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -0.8px;
+}
+.apBoard h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 14px 0;
+}
+.apFilters,
+.apNumbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 18px 0;
+}
+.apBoard label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.apBoard select {
+  font-size: 16px;
+  border-color: #c7d7ea;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  background: white;
+}
+.apNumbers {
+  align-items: stretch;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+}
+.apBoard .apNumbers button {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+}
+.apNumbers b {
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+.apNumbers small {
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+}
+.apBoard .apNote {
+  background: #fff5db;
+  padding: 10px;
+  color: #7c470a;
+  border-radius: 8px;
+}
+.apBoard details {
+  border-block: 1px solid #e1e9f4;
+  margin: 16px 0;
+}
+.apStrip {
+  font-size: 14px;
+}
+.apStrip strong {
+  color: #05675e;
+}
+.apTrack,
+.apTrack i {
+  display: block;
+  border-radius: 6px;
+  height: 10px;
+  background: #305eaa;
+  margin: 9px 0;
+}
+.apTrack i {
+  margin: 0;
+  background: #18a481;
+}
+.apBars {
+  max-height: 430px;
+  overflow: auto;
+  padding: 6px;
+}
+.apBoard .apBars button {
+  background: #f5f9fc;
+  color: #38516b;
+  width: 100%;
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.apBars b {
+  color: #102b4e;
+}
+.apCases a {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid #dce7ef;
+  text-decoration: none;
+  font-size: 14px;
+  color: #445a71;
+}
+.apCases a b {
+  color: #174e9a;
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .apNumbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apBoard .apNumbers button {
+    padding: 10px 7px;
+    min-width: 0;
+  }
+  .apBoard .apHeader label {
+    width: 100%;
+  }
+  .apTabs a {
+    font-size: 14px;
+  }
+}
+
+.apBoard .apToggle {
+  display: none;
+}
+.apBoard .apBars button {
+  display: block;
+}
+.apBoard .apCases {
+  scroll-margin-top: 95px;
+}
+.apBoard button {
+  min-height: 44px;
+}
+@media (max-width: 650px) {
+  .apFilters:not(.expanded) {
+    display: none;
+  }
+  .apBoard .apToggle {
+    display: block;
+    margin: 12px 0;
+  }
+  .apBoard .apNumbers button {
+    font-size: 12px;
+    letter-spacing: -0.15px;
+  }
+}

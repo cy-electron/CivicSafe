@@ -4,9 +4,13 @@
 
 The application is configured for the existing Mumbai Supabase project. All three migrations through 202612200003_community.sql ran as a single SQL Editor transaction. The six old reports were kept separate. Do **not** rerun those migrations on this database. SQL Editor execution does not populate Supabase CLI migration history. Reconcile that history before using db push in future. The local demo and its reviewer key are independent of production.
 
+## Sprint 4.1 release gate
+
+The new reviewer desk requires migration 007. Confirm the intended Supabase project and apply [007](../supabase/migrations/202612200007_dispatch.sql) once if absent. If already present but missing from the API, refresh the API schema cache instead of rerunning SQL. Run npm run check:db before deploying. Confirm the new desk loads after sign-in and install the [desktop extension](../tools/portal-helper/README.md) separately on reviewer computers. The server update alone cannot install it. No additional extension secrets or Render environment variables are needed. Do not run a dummy submission on a live government portal.
+
 ## 1. Update the existing service
 
-Use the existing civicsafe-india web service at https://civicsafe-kcix.onrender.com. There is one Next.js server for both the frontend and the API. Before deploying the sprint updates, follow [the migration checklist](../OPERATIONS.md). Check for existing tables first, then apply only missing migrations 004, 005 and 006 in order. Run `npm run check:db` before deployment.
+Use the existing civicsafe-india web service at https://civicsafe-kcix.onrender.com. There is one Next.js server for both the frontend and the API. Before deploying the sprint updates, follow [the migration checklist](../OPERATIONS.md). Check for existing tables first, then apply only missing migrations 004, 005, 006 and 007 in order. Run `npm run check:db` before deployment.
 
 In Render Settings, check the linked repository and branch. For a controlled release, set Auto-Deploy to Off before pushing. Keep the working deployment available. Note its commit for rollback. Check the environment in section 2 before deploying.
 
@@ -22,7 +26,7 @@ git status --short
 git fetch origin
 git status -sb
 # Stop if behind or diverged. Review changes before proceeding.
-git add -- .gitignore app docs lib scripts tests supabase/migrations OPERATIONS.md USABILITY.md proxy.ts next.config.ts package.json package-lock.json
+git add -- .gitignore app docs lib scripts tests tools/portal-helper supabase/migrations OPERATIONS.md USABILITY.md proxy.ts next.config.ts package.json package-lock.json
 git diff --cached --stat
 git diff --cached --check
 git ls-files '.env*' '.civicsafe*'

@@ -13,6 +13,7 @@
     "check:db": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs",
     "test:usability": "node tests/usability.mjs --verify",
     "test:citizen": "node tests/citizen.mjs",
+    "test:forwarding": "node tests/forwarding.mjs",
     "test:operations": "node tests/operations-db.mjs && node tests/operations.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:smoke": "node tests/smoke.mjs"

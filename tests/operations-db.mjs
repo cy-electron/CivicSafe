@@ -8,7 +8,7 @@ try {
  create schema storage;create table storage.buckets(id text,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
  create table storage.objects(bucket_id text);`);
   for (const name of readdirSync("supabase/migrations")
-    .filter((n) => /^20261220000[1-6]_.*sql$/.test(n))
+    .filter((n) => /^20261220000[1-7]_.*sql$/.test(n))
     .sort()) {
     await db.exec(readFileSync("supabase/migrations/" + name, "utf8"));
   }
@@ -29,6 +29,13 @@ try {
     for (const action of [
       update,
       read,
+      () => db.query("select * from pilot_dispatches"),
+      () => db.query("select pilot_forwarding_desk($1)", [staff]),
+      () =>
+        db.query("select pilot_dispatch($1,$2,'Reserve','{}')", [
+          staff,
+          target,
+        ]),
       () => db.query("select * from pilot_support"),
       () => db.query("select * from pilot_volunteers"),
       () => db.query("select * from pilot_plans"),
@@ -148,6 +155,109 @@ try {
   assert.equal((await read()).rows[0].desk.plans.length, 0);
   await assert.rejects(participate("Plan", { day: profile.today }));
   console.log("Plan closure checks passed");
+  await db.exec("reset role");
+  const second = crypto.randomUUID(),
+    officeId = crypto.randomUUID();
+  await db.query("insert into auth.users values($1)", [second]);
+  await db.query("insert into pilot_staff(id) values($1)", [second]);
+  await db.query(
+    "insert into pilot_offices(id,name,ward,department,contact,tier) values ($1,'Example','ALL','SWM','https://marg.mcgm.gov.in/MARG/welcomePage.html','City')",
+    [officeId],
+  );
+  async function make() {
+    const id = crypto.randomUUID();
+    await db.query(
+      "insert into pilot_incidents(id,area,category,latitude,longitude) values($1,'Fort','Garbage dumping',18.934,72.835)",
+      [id],
+    );
+    return id;
+  }
+  const a = await make(),
+    b = await make();
+  const desk = async () =>
+    (await db.query("select pilot_forwarding_desk($1) as value", [staff]))
+      .rows[0].value;
+  const incident = async (id) =>
+    (await desk()).incidents.find((i) => i.id === id);
+  const attempt = async (id) =>
+    (await desk()).dispatches.find((i) => i.incident_id === id);
+  const send = async (id, command, extra = {}, actor = staff) => {
+    const d = await attempt(id);
+    await db.query("select pilot_dispatch($1,$2,$3,$4::jsonb)", [
+      actor,
+      id,
+      command,
+      JSON.stringify({
+        confirmed: true,
+        detail: "Fixture checked",
+        site: "Street",
+        route: "bmc",
+        office: officeId,
+        revision: 1,
+        attempt: d?.id,
+        changed: d?.changed_at,
+        updated: (await incident(id)).updated_at,
+        ...extra,
+      }),
+    ]);
+  };
+  await db.exec("set role service_role");
+  await assert.rejects(send(a, "Reserve", { route: "rail" }));
+  await assert.rejects(send(a, "Reserve", { confirmed: false }));
+  const race = await Promise.allSettled([
+    send(a, "Reserve"),
+    send(a, "Reserve"),
+  ]);
+  assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
+  const start = await attempt(a);
+  await assert.rejects(send(a, "File", { reference: "ABC-01234" }, second));
+  await assert.rejects(
+    send(a, "Handoff", { channel: "Phone", completed: true }),
+  );
+  await send(a, "Uncertain");
+  await assert.rejects(send(a, "Reserve"));
+  await assert.rejects(send(a, "Failed", { changed: start.changed_at }));
+  await assert.rejects(send(a, "File", { reference: "--" }));
+  await send(a, "File", { reference: "abc-01234" });
+  assert.equal((await incident(a)).status, "Forwarded");
+  await send(b, "Reserve");
+  await assert.rejects(send(b, "File", { reference: "ABC-01234" }));
+  assert.equal((await incident(b)).status, "Verified");
+  await send(b, "Failed");
+  await send(b, "Reserve");
+  await db.exec("reset role");
+  await db.query(
+    "update pilot_dispatches set changed_at=now()-interval '1 hour' where incident_id=$1 and phase='Reserved'",
+    [b],
+  );
+  await db.exec("set role service_role");
+  await send(b, "Take over", {}, second);
+  assert.equal((await attempt(b)).phase, "Uncertain");
+  const check = {
+    reference: "ABC-01234",
+    status: "Forwarded",
+    outcome: "Acknowledged",
+  };
+  await assert.rejects(
+    send(a, "Reconcile", { ...check, reference: "WRONG-01" }),
+  );
+  await send(a, "Reconcile", check);
+  await send(a, "Reconcile", {
+    ...check,
+    status: "Acknowledged",
+    outcome: "Authority reports resolved",
+  });
+  await assert.rejects(
+    send(a, "Reconcile", {
+      ...check,
+      status: "Authority reports resolved",
+      outcome: "Confirmed resolved",
+    }),
+  );
+  assert.equal((await incident(a)).status, "Authority reports resolved");
+  console.log(
+    "Reservation race, failure recovery, takeover, receipt uniqueness, reconciliation and proof guard passed",
+  );
   console.log("Operations migration and database role checks passed");
 } finally {
   await db.close();
