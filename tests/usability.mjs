@@ -101,6 +101,62 @@ try {
           Math.ceil((w * (width === 360 ? 800 : 900)) / width),
       });
     };
+    async function performanceView(role) {
+      const board = p.locator(".apBoard");
+      await board.locator(".apNumbers").waitFor();
+      assert.deepEqual(
+        (await board.locator(".apNumbers b").allTextContents()).slice(0, 5),
+        ["12", "6", "6", "1", "3"],
+      );
+      assert.equal(
+        await board.locator(".apNumbers b").nth(8).textContent(),
+        "1",
+      );
+      assert.equal(
+        await board.locator(".apNumbers b").count(),
+        role === "reviewer" ? 11 : 9,
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        role + " dashboard overflow",
+      );
+      await board.screenshot({ path: dir + "/" + role + width + ".png" });
+      assert(
+        await board
+          .locator(".apBars .apTrack")
+          .first()
+          .evaluate((n) => n.clientWidth > 80),
+        "Chart bars should be visible",
+      );
+      if (width === 360) await board.locator(".apToggle").click();
+      await board.getByLabel("Group by").selectOption("ward");
+      await board.locator(".apBars button").first().click();
+      assert(await board.getByLabel("Incident ward").inputValue());
+      await board.getByText("Clear selection").click();
+      await board.getByLabel("Handoff period").selectOption("7");
+      assert.equal(
+        await board.locator(".apNumbers b").first().textContent(),
+        "2",
+      );
+      await board.getByText("Clear selection").click();
+      await board.locator(".apNumbers button").nth(3).click();
+      assert.equal(await board.locator(".apCases a").count(), 1);
+      const path = await board
+        .locator(".apCases a")
+        .first()
+        .getAttribute("href");
+      assert(path.startsWith(role === "reviewer" ? "#cases/" : "/cases/"));
+      const [dl] = await Promise.all([
+        p.waitForEvent("download"),
+        board.getByText("Export summary CSV").click(),
+      ]);
+      const csv = fs.readFileSync(await dl.path(), "utf8");
+      assert.equal(csv.includes("Escalations"), role === "reviewer");
+      assert(!/DEMO-FILE|@example|Demo reinspection/.test(csv));
+      console.log("Authority dashboard passed", role, width);
+    }
     for (const [i, path] of paths.entries()) {
       await visit(path);
       await capture(i === 5 ? "open" : i === 6 ? "closed" : path);
@@ -120,16 +176,23 @@ try {
       }
       if (fixed && i === 2) {
         await p.locator("input[name=receipt]").fill("csd30c0000");
-        await p.getByRole("button",{name:"Check status",exact:true}).click();
+        await p
+          .getByRole("button", { name: "Check status", exact: true })
+          .click();
         await p.getByText(/View CS-D30C0000/).waitFor();
       }
       if (fixed && i === 3) {
-        await p.locator("#results").waitFor();const y = await p
+        await p.locator("#results").waitFor();
+        const y = await p
           .locator("#results")
           .evaluate((n) => n.getBoundingClientRect().top);
         assert(y < 780, "Results start too low " + y);
         await p.locator("input[type=search]").fill("fort dumping");
         await p.locator(".openRegisterCase").first().waitFor();
+        await p.locator("input[type=search]").fill("");
+        await p.getByRole("button", { name: "Analysis", exact: true }).click();
+        await p.locator(".apSummary summary").first().click();
+        await performanceView("resident");
       }
       if (fixed && i === 4) {
         await p.getByLabel("How do you want to help?").selectOption("planned");
@@ -153,6 +216,10 @@ try {
           .waitFor();
         await capture("officer");
         if (fixed) {
+          await p.locator(".apSummary summary").first().click();
+          await performanceView("officer");
+        }
+        if (fixed) {
           await p.getByLabel("Search open cases").fill("csd30c0000");
           assert.equal(
             await p.locator(".repeatList a").first().getAttribute("target"),
@@ -171,6 +238,11 @@ try {
         await p.getByRole("button", { name: "Sign in", exact: true }).click();
         await p.locator(".metrics").waitFor();
         await capture("staff");
+        if (fixed) {
+          await p.locator('aside nav a[href="#analytics"]').click();
+          await p.locator("a[href='#analytics/performance']").click();
+          await performanceView("reviewer");
+        }
         for (const name of ["Report inbox", "Cases", "Verification"]) {
           await p.locator("aside nav a").filter({ hasText: name }).click();
           await p

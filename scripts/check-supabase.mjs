@@ -16,6 +16,7 @@ for (const table of [
   "pilot_proofs",
   "pilot_messages",
   "pilot_events",
+  "pilot_dispatches",
   "pilot_assignments",
   "pilot_offices",
   "pilot_journal",
@@ -27,7 +28,15 @@ for (const table of [
     .from(table)
     .select("*", { count: "exact" })
     .limit(0);
-  assert.ok(!error, table + " server read failed " + error?.code + (error?.code === "PGRST205" ? " (check migrations and API schema cache)" : ""));
+  assert.ok(
+    !error,
+    table +
+      " server read failed " +
+      error?.code +
+      (error?.code === "PGRST205"
+        ? " (check migrations and API schema cache)"
+        : ""),
+  );
   const denied = await anon.from(table).select("*").limit(0);
   assert.ok(
     [401, 403].includes(denied.status),

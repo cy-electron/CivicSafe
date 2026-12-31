@@ -193,6 +193,8 @@ const fs = require("fs"),
     await page.getByRole("navigation", { name: "Reviewer queues" }).waitFor();
     await page.screenshot({ path: ".civicsafe/reviewer-test.png" });
     await section("Authorities");
+    await click("Add BMC MARG to directory");
+    await see("BMC Solid Waste Management");
     await click("Add authority");
     for (const [name, value] of Object.entries({
       name: "Synthetic office",
@@ -213,20 +215,62 @@ const fs = require("fs"),
     await click("Claim");
     await click("Create incident");
     page.on("dialog", (d) => d.accept("Test reference"));
-    for (const action of [
-      "Forwarded",
+    await page
+      .getByRole("link", { name: "File with authority" })
+      .first()
+      .click();
+    const desk = page.locator(".forward");
+    await desk.getByLabel("Who maintains").selectOption("Street");
+    await desk.locator("input[name=detail]").fill("Checked municipal street");
+    await desk.getByRole("checkbox").check();
+    await click("Reserve for filing");
+    const complaint = await page
+      .getByLabel("Complaint for the authority")
+      .inputValue();
+    assert.match(complaint, /Incident coordinates/);
+    assert.doesNotMatch(complaint, /Synthetic test waste|@|http/);
+    assert.equal(await desk.locator('a[href^="http"]').count(), 0);
+    await page.getByRole("button", { name: "Open practice form" }).waitFor();
+    assert.equal(await desk.getByText("Download form helper file").count(), 0);
+    await desk.getByText("Prepare a photo attachment").click();
+    await click("Load photo 1");
+    await desk.locator("canvas").click();
+    await desk.getByLabel(/permission to share/).check();
+    const [photo] = await Promise.all([
+      page.waitForEvent("download"),
+      click("Download reviewed JPEG"),
+    ]);
+    assert(fs.statSync(await photo.path()).size > 50);
+    await desk.getByLabel("Portal result").selectOption("Uncertain");
+    await desk.locator("textarea[name=detail]").fill("Portal disconnected");
+    await desk.locator("input[name=completed]").check();
+    await click("Save attempt");
+    await see("Do not submit again.");
+    assert.equal(
+      await page.getByLabel("Complaint for the authority").count(),
+      0,
+    );
+    for (const outcome of [
+      "File",
       "Acknowledged",
       "In progress",
       "Authority reports resolved",
     ]) {
-      await click("Record " + action);
-      if (action === "Forwarded") {
-        await page.locator("select[name=office]").selectOption({ index: 1 });
-        await page.locator("input[name=completed]").check();
-      }
-      await page.locator("textarea[name=detail]").fill("Private test note");
-      await click("Save decision");
+      if (outcome !== "File")
+        await desk.getByLabel("Portal status").selectOption(outcome);
+      await desk.locator("input[name=reference]").fill("TEST-123456");
+      await desk.locator("input[name=completed]").check();
+      await desk.locator("textarea[name=detail]").fill("Private test note");
+      await click(outcome === "File" ? "Save filing" : "Save status check");
+      await page.waitForFunction(
+        (s) =>
+          document
+            .querySelector(".forward")
+            ?.innerText.includes(" · " + s + " ·"),
+        outcome === "File" ? "Forwarded" : outcome,
+      );
     }
+    await desk.getByText("Inspect pin and evidence").click();
     await see("Record Disputed");
     const adminPage = page;
     const resident = await page.context().newPage();
@@ -237,6 +281,32 @@ const fs = require("fs"),
       "Content-Type": "application/json",
       Authorization: "Bearer " + key,
     };
+    assert.ok(!JSON.stringify(incident).includes("TEST-123456"));
+    const savedQueue = await (
+      await fetch(base + "/api/admin", { headers: auth })
+    ).json();
+    assert.ok(
+      savedQueue.journal.some(
+        (j) =>
+          j.incident_id === incident.id &&
+          j.reference === "TEST-123456" &&
+          j.action === "Handoff",
+      ),
+    );
+    for (const reference of ["", "  "]) {
+      const missing = await fetch(base + "/api/admin", {
+        method: "POST",
+        headers: auth,
+        body: JSON.stringify({
+          operation: "Handoff",
+          target: incident.id,
+          completed: true,
+          channel: "Municipal portal",
+          reference,
+        }),
+      });
+      assert.equal(missing.status, 400);
+    }
     const premature = await fetch(base + "/api/admin", {
       method: "POST",
       headers: auth,

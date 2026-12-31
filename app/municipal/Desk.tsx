@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import Link from "next/link";
 import { type PublicCase, shortId, caseWard } from "@/lib/community";
+import { AuthoritySummary } from "../components/AuthorityPerformance";
 import Monthly from "../components/Monthly";
 import { Insights } from "../components/Outcomes";
 type Access = { scope: string; incidents: PublicCase[] };
@@ -275,6 +276,7 @@ export default function Desk({ local }: { local: boolean }) {
             </div>
             {!open.length && <p>No open cases in this selection.</p>}
           </article>
+          <AuthoritySummary rows={data.incidents} officer />
           <Monthly rows={data.incidents} />
           <Insights rows={data.incidents} />
         </>

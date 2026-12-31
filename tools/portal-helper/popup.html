@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>CivicSafe · Filing assistant</title
+  ><link rel="stylesheet" href="helper.css" />
+  <body>
+    <small>CIVICSAFE · REVIEW TEAM</small>
+    <h1>Filing assistant</h1>
+    <p id="status">Checking connection…</p>
+    <div id="connected" hidden>
+      <button id="rescan">Fill remaining blank fields</button>
+      <section>
+        <h2>Return a receipt</h2>
+        <p>
+          Verify the suggested ID. If blank, select the official ID before
+          opening this panel or type it below.
+        </p>
+        <label
+          >Official complaint ID<input
+            id="receipt"
+            maxlength="60"
+            autocomplete="off"
+        /></label>
+        <button id="send">Return ID for review</button>
+      </section>
+    </div>
+    <button hidden id="clear" class="light">Disconnect case</button>
+    <p id="message" role="status"></p>
+    <details>
+      <summary>My authorised filing details</summary>
+      <p>
+        Optional. Use your own legitimate filing details. Never enter an
+        informer's identity. Session only on this browser.
+      </p>
+      <form id="profile" autocomplete="off">
+        <label>Filer name<input id="name" maxlength="90" /></label
+        ><label>Email<input type="email" id="email" maxlength="110" /></label
+        ><label
+          >Mobile<input id="mobile" type="tel" pattern="[0-9]{10}"
+        /></label>
+        <button>Save for this session</button
+        ><button type="button" id="forget" class="light">Clear profile</button>
+      </form>
+      <button hidden id="identity">Use my details on this form</button>
+    </details>
+    <p>
+      Check the portal yourself. The helper never submits, handles OTPs or
+      uploads files.
+    </p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

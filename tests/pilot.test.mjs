@@ -315,3 +315,76 @@ test("request caps, validation and transient duplicate suppression", async () =>
   assert.equal((await once("m", async () => new Response(""))).status, 200);
   assert.equal((await once("m", async () => new Response(""))).status, 409);
 });
+
+import {
+  measure,
+  totals,
+  groupBy,
+  summaryCsv,
+  dayMs,
+} from "../lib/performance.ts";
+test("Authority counts use first handoff and first authority reply, never a volunteer closure", () => {
+  const start = Date.parse("2026-01-31T19:00:00Z");
+  const event = (action, h) => ({
+    action,
+    created_at: new Date(start + h * 3600000).toISOString(),
+  });
+  const row = (id, status, history) => ({
+    id,
+    status,
+    area: "Dadar · Ward G/N",
+    authority: "=TEST",
+    history,
+  });
+  const results = measure(
+    [
+      row("a", "Confirmed resolved", [
+        event("Confirmed resolved", 55),
+        event("In progress", 8),
+        event("Acknowledged", 2),
+        event("Forwarded", 0),
+        event("Forwarded", 1),
+        event("Escalation", 5),
+        event("Escalation", 6),
+      ]),
+      row("b", "Forwarded", [event("Acknowledged", -1), event("Forwarded", 0)]),
+      row("c", "Confirmed resolved", [
+        event("Forwarded", 0),
+        event("Confirmed resolved", 12),
+      ]),
+      row("d", "Authority reports resolved", [
+        event("Forwarded", 0),
+        event("Authority reports resolved", 6),
+        event("Disputed", 8),
+      ]),
+      row("e", "Verified", []),
+      row("f", "Forwarded", [event("Forwarded", 1)]),
+    ],
+    start + 7 * dayMs,
+    new Set(["a"]),
+  );
+  assert.deepEqual(totals(results), {
+    sent: 5,
+    verified: 2,
+    rate: 40,
+    pending: 3,
+    ack: 1,
+    responded: 2,
+    average: 4,
+    waiting: 1,
+    claimed: 1,
+    disputed: 1,
+    repeat: 1,
+    escalations: 2,
+    due: 0,
+  });
+  assert.equal(groupBy(results, "month")[0].label, "2026-02");
+  assert.equal(groupBy(results, "ward")[0].label, "Ward G/N");
+  assert.match(summaryCsv(results, "office", true), /'=TEST/);
+  assert.doesNotMatch(
+    summaryCsv(results, "office", false),
+    /Escalations|Follow-ups/,
+  );
+  assert.equal(totals([]).rate, null);
+  assert.equal(totals([]).average, null);
+});

@@ -1,3 +1,4 @@
+import { receiptOK } from "@/lib/portals";
 import { guard, withinBudget } from "@/lib/requestBudget";
 import { local, rows } from "@/lib/local";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
@@ -47,12 +48,12 @@ export async function GET(req: Request) {
     ),
   };
   if (local) {
-    const [result] = await rows("select pilot_community_desk($1) as desk", [
+    const [result] = await rows("select pilot_forwarding_desk($1) as desk", [
       staff,
     ]);
     return reply({ ...(result.desk as object), instagram });
   }
-  const { data, error } = await db.rpc("pilot_community_desk", {
+  const { data, error } = await db.rpc("pilot_forwarding_desk", {
     reviewer_id: staff,
   });
   return error || !data
@@ -82,6 +83,58 @@ export async function POST(req: Request) {
       return fail("Check your reason and refresh the plan list.", 409);
     }
   }
+  if (
+    [
+      "Reserve",
+      "Failed",
+      "Uncertain",
+      "File",
+      "Reconcile",
+      "Take over",
+      "Handoff",
+    ].includes(form.operation)
+  ) {
+    const { operation, target, ...payload } = form;
+    if (
+      Object.values(payload).some(
+        (v) => !["string", "number", "boolean"].includes(typeof v),
+      )
+    )
+      return fail("Invalid field.", 400);
+    if (
+      operation === "Handoff"
+        ? payload.completed !== true || payload.channel === "Municipal portal"
+        : payload.confirmed !== true
+    )
+      return fail("Use the forwarding queue and confirm the action.", 400);
+    if (
+      operation === "File" &&
+      (typeof payload.reference !== "string" || !receiptOK(payload.reference))
+    )
+      return fail("Check the portal receipt format.", 400);
+    const args = {
+      reviewer_id: staff,
+      target_id: target,
+      command: operation,
+      payload,
+    };
+    try {
+      if (local)
+        await rows("select pilot_dispatch($1,$2,$3,$4::jsonb)", [
+          staff,
+          target,
+          operation,
+          JSON.stringify(payload),
+        ]);
+      else if ((await db.rpc("pilot_dispatch", args)).error) throw Error();
+      return reply({ success: true });
+    } catch {
+      return fail(
+        "Not saved. Refresh and check the reservation, status and receipt for duplicates. Do not file again.",
+        409,
+      );
+    }
+  }
   if (form.operation === "Forwarded")
     return fail("Choose a directory office to record the handoff.", 400);
   if (
@@ -90,13 +143,20 @@ export async function POST(req: Request) {
       "Office updated",
       "Office archived",
       "Office restored",
-      "Handoff",
       "Reminder",
       "Escalation",
       "Private note",
     ].includes(form.operation)
   ) {
     const { operation, target, ...payload } = form;
+    if (
+      ["Reminder", "Escalation"].includes(operation) &&
+      payload.channel === "Municipal portal" &&
+      (typeof payload.reference !== "string" ||
+        !payload.reference.trim() ||
+        payload.reference.length > 120)
+    )
+      return fail("Enter the official portal complaint ID.", 400);
     const args = {
       reviewer_id: staff,
       target_id: target,
@@ -104,7 +164,7 @@ export async function POST(req: Request) {
       payload,
     };
     if (
-      ["Handoff", "Reminder", "Escalation"].includes(operation) &&
+      ["Reminder", "Escalation"].includes(operation) &&
       payload.completed !== true
     )
       return fail("Confirm the completed contact.", 400);

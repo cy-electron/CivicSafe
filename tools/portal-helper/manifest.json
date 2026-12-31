@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "116",
+  "name": "CivicSafe filing assistant",
+  "version": "2.0.0",
+  "description": "Fill required incident fields from a reserved CivicSafe case and return a receipt for review.",
+  "permissions": ["storage", "scripting", "alarms"],
+  "host_permissions": [
+    "https://marg.mcgm.gov.in/*",
+    "https://railmadad.indianrailways.gov.in/*",
+    "https://grievances.maharashtra.gov.in/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://civicsafe-kcix.onrender.com/admin*",
+        "http://127.0.0.1/admin*",
+        "http://localhost/admin*"
+      ],
+      "js": ["desk.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://marg.mcgm.gov.in/*",
+        "https://railmadad.indianrailways.gov.in/*",
+        "https://grievances.maharashtra.gov.in/*"
+      ],
+      "js": ["arrival.js"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CivicSafe filing assistant"
+  }
+}
